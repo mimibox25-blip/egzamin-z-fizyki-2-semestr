@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Medycyna Nuklearna</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        #quiz-container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        /* Styl dla każdego bloku pytania */
+        .question-block { 
+            margin-bottom: 30px; 
+            padding-bottom: 20px; 
+            border-bottom: 2px solid #eee; 
+        }
+        
+        .question-text { font-size: 1.1em; font-weight: bold; margin-bottom: 15px; display: block; }
+        
+        /* Styl dla przycisków odpowiedzi */
+        .answer-btn { 
+            display: block; 
+            width: 100%; 
+            margin: 5px 0; 
+            padding: 10px; 
+            text-align: left; 
+            cursor: pointer; 
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            transition: 0.3s;
+        }
+        
+        .answer-btn:hover { background: #eef; }
+        
+        /* Wyjaśnienie ukryte na start */
+        .explanation { 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: #f0f8ff; 
+            border-left: 4px solid #2196F3; 
+            display: none; 
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Test z Medycyny Nuklearnej</h1>
+    <!-- Tu JavaScript wstawi wszystkie pytania -->
+</div>
+
+<script>
+    // Tu wstaw całą tablicę pytań (tą którą Ci przygotowałem wcześniej)
+    const questions = [
+       {
+            q: "Gdzie i kiedy zainstalowano pierwszy tomograf RTG (TK) w Polsce?",
+            answers: ["W styczniu 1978 r. w Poznaniu (ul. Przybyszewskiego)", "W marcu 1975 r. w Warszawie (ul. Banacha)", "W grudniu 1979 r. w Krakowie (ul. Kopernika)"],
+            expl: "Pierwszy TK w Polsce ruszył w Poznaniu w 1978 roku. To ważna data dla polskiej radiologii!"
+        },
+        {
+            q: "Kto otrzymał Nagrodę Nobla za opracowanie TK i w którym roku?",
+            answers: ["Godfrey Hounsfield i Allan Cormack (1979)", "Wilhelm Röntgen i Marie Skłodowska-Curie (1903)", "Godfrey Hounsfield i Nikola Tesla (1980)"],
+            expl: "Hounsfield (inżynier) i Cormack (fizyk) podzielili nagrodę w 1979 roku za matematyczne i techniczne podstawy tomografii."
+        },
+        {
+            q: "Która część TK odpowiada za rotację lampy i detektorów wokół pacjenta?",
+            answers: ["Gantry (stojak)", "Konsola operatora", "Stół pacjenta"],
+            expl: "Gantry to 'pierścień' tomografu, w którym wirują kluczowe elementy pomiarowe (lampa i detektory)."
+        },
+        {
+            q: "Jaka jest rola stołu w badaniu TK?",
+            answers: ["Precyzyjne przesuwanie pacjenta względem gantry", "Obracanie pacjenta wokół własnej osi", "Chłodzenie komponentów gantry"],
+            expl: "Stół musi przesuwać się z ogromną precyzją, aby komputer mógł dokładnie złożyć kolejne warstwy obrazu."
+        },
+        {
+            q: "Co dokładnie mierzą detektory w tomografie komputerowym?",
+            answers: ["Natężenie (osłabienie) promieniowania po przejściu przez ciało", "Prędkość cząstek promieniowania jonizującego", "Gęstość elektronową tkanek w czasie rzeczywistym"],
+            expl: "Detektory sprawdzają, o ile słabsza jest wiązka po przejściu przez pacjenta w porównaniu do wiązki wyjściowej."
+        },
+        {
+            q: "Jednostka Hounsfielda (HU) to inaczej:",
+            answers: ["Jednostka liniowego osłabienia (jH)", "Współczynnik transmisji (WT)", "Jednostka gęstości radiologicznej (GR)"],
+            expl: "1 jH i 1 HU to dokładnie ta sama wartość. Nazwa HU honoruje twórcę metody."
+        },
+        {
+            q: "Jaka jest wartość HU dla wody?",
+            answers: ["0 HU", "-1000 HU", "+100 HU"],
+            expl: "Woda jest punktem kalibracyjnym skali Hounsfielda i zawsze wynosi 0 HU."
+        },
+        {
+            q: "Jaka jest wartość HU dla powietrza?",
+            answers: ["-1000 HU", "0 HU", "-500 HU"],
+            expl: "Powietrze to najniższa standardowa wartość w skali TK, czyli -1000 HU."
+        },
+        {
+            q: "Jaka wartość HU jest typowa dla kości?",
+            answers: ["od +400 do +1000 HU (i więcej)", "od +50 do +100 HU", "ok. 0 HU"],
+            expl: "Kość silnie pochłania promieniowanie, dlatego ma wysokie, dodatnie wartości HU."
+        },
+        {
+            q: "Wartość HU dla płuc mieści się zazwyczaj w zakresie:",
+            answers: ["ok. -500 do -700 HU", "ok. -100 do -200 HU", "ok. +10 do +20 HU"],
+            expl: "Płuca są wypełnione powietrzem, ale zawierają też tkankę i krew, dlatego ich wartość jest wyższa niż czystego powietrza (-1000), ale wciąż mocno ujemna."
+        },
+        {
+            q: "Ile wynosi wartość HU dla mózgu?",
+            answers: ["ok. +20 do +45 HU", "ok. +100 do +150 HU", "ok. -20 do -45 HU"],
+            expl: "Mózg ma gęstość nieco większą od wody, stąd wartości w okolicach 20-45 HU."
+        },
+        {
+            q: "Jak matematycznie nazywa się proces tworzenia obrazu z wykonanych rzutów?",
+            answers: ["Rekonstrukcja (np. filtracja i rzutowanie wsteczne)", "Modulacja fali nośnej", "Detekcja scyntylacyjna"],
+            expl: "Obraz nie powstaje bezpośrednio; komputer musi go obliczyć za pomocą skomplikowanych algorytmów na podstawie rzutów z wielu kierunków."
+        },
+        {
+            q: "Jak nazywa się trójwymiarowy odpowiednik piksela w TK?",
+            answers: ["Woksel (voxel)", "Piksel 3D", "Scyntylator"],
+            expl: "Voxel (Volume Element) to najmniejszy element objętości obrazu."
+        },
+        {
+            q: "Jakie rodzaje detektorów stosuje się w tomografach?",
+            answers: ["Scyntylacyjne lub gazowe (xenonowe)", "Półprzewodnikowe lub próżniowe", "Tylko liczniki Geigera-Müllera"],
+            expl: "W nowoczesnych TK dominują detektory scyntylacyjne, dawniej popularne były gazowe (wypełnione ksenonem)."
+        },
+        {
+            q: "Czym jest 'pitch' w TK?",
+            answers: ["Stosunkiem przesuwu stołu do szerokości warstwy (kolimacji)", "Szybkością obrotu lampy wyrażoną w Hz", "Kątem nachylenia gantry względem pacjenta"],
+            expl: "Pitch opisuje gęstość spirali. Jeśli pitch = 1, stół przesuwa się dokładnie o szerokość warstwy podczas jednego obrotu."
+        },
+        {
+            q: "Które elementy gantry są ruchome (rotują)?",
+            answers: ["Lampa RTG i system detektorów", "Obudowa gantry i stół", "Wyłącznie lampa RTG"],
+            expl: "Zarówno źródło (lampa), jak i odbiornik (detektory) muszą krążyć wokół pacjenta, aby uzyskać rzuty z każdej strony."
+        },
+        {
+            q: "Co to jest slip ring (pierścień ślizgowy)?",
+            answers: ["System umożliwiający zasilanie części rotujących bez kabli", "Hamulec bezpieczeństwa zatrzymujący gantry", "Łożysko stołu pacjenta"],
+            expl: "Dzięki pierścieniom ślizgowym prąd jest przekazywany przez styki, co pozwala na nieograniczoną liczbę obrotów (tomografia spiralna)."
+        },
+        {
+            q: "Na czym polega zjawisko jonizacji gazu w detektorze?",
+            answers: ["Na odrywaniu elektronów od atomów, tworząc pary jon-elektron", "Na rozpadzie jąder gazu szlachetnego", "Na zamianie gazu w ciecz pod wpływem RTG"],
+            expl: "Promieniowanie wybija elektrony, co pozwala na przepływ prądu wewnątrz detektora gazowego."
+        },
+        {
+            q: "Od czego zależy rodzaj (tryb pracy) licznika gazowego?",
+            answers: ["Od wartości przyłożonego napięcia", "Od rodzaju użytego gazu", "Od temperatury otoczenia"],
+            expl: "Ten sam detektor gazowy może pracować jako komora jonizacyjna lub licznik G-M, jeśli zmienimy napięcie na elektrodach."
+        },
+        {
+            q: "Jakie napięcie jest charakterystyczne dla komory jonizacyjnej?",
+            answers: ["50 V – 200 V", "300 V – 700 V", "Powyżej 1500 V"],
+            expl: "Komory jonizacyjne pracują na niskim napięciu, aby uniknąć jonizacji wtórnej."
+        },
+        {
+            q: "Jakie napięcie stosuje się w licznikach proporcjonalnych?",
+            answers: ["300 V – 700 V", "50 V – 200 V", "0 V – 10 V"],
+            expl: "Wyższe napięcie w licznikach proporcjonalnych pozwala na wystąpienie wzmocnienia gazowego."
+        },
+        {
+            q: "Jakie napięcie może występować w licznikach G-M?",
+            answers: ["Do 2000 V", "Maksymalnie 100 V", "Zawsze stałe 230 V"],
+            expl: "Liczniki Geigera-Müllera wymagają bardzo wysokich napięć, aby każda jonizacja kończyła się wielką lawiną (wyładowaniem)."
+        },
+        {
+            q: "Co to jest jonizacja pierwotna?",
+            answers: ["Jonizacja wywołana bezpośrednio przez cząstkę promieniowania", "Jonizacja wywołana przez elektrony wtórne", "Pierwszy etap produkcji ksenonu"],
+            expl: "Pierwotna to ta, którą robi samo promieniowanie wpadające do detektora."
+        },
+        {
+            q: "W jakich licznikach występuje wzmocnienie gazowe (jonizacja wtórna)?",
+            answers: ["W proporcjonalnych i G-M", "Tylko w komorach jonizacyjnych", "W detektorach scyntylacyjnych"],
+            expl: "Wzmocnienie gazowe wymaga napięcia wystarczającego, by elektrony pierwotne same zaczęły wybijać kolejne (lawina)."
+        },
+{
+            q: "Jak zmienia się amplituda impulsu w liczniku G-M w zależności od energii cząstki?",
+            answers: ["Jest niezależna od energii (zawsze taka sama)", "Rośnie liniowo wraz z energią cząstki", "Maleje przy wzroście energii"],
+            expl: "W G-M mechanizm wyładowania powoduje, że każdy impuls jest maksymalny, co uniemożliwia pomiar energii cząstki."
+        },
+        {
+            q: "Czym jest 'czas martwy' detektora?",
+            answers: ["Okresem nieaktywności po rejestracji zdarzenia", "Czasem potrzebnym na włączenie zasilania", "Czasem połowicznego rozpadu gazu wewnątrz"],
+            expl: "To czas, w którym detektor 'przetwarza' poprzednią cząstkę i jest ślepy na kolejne zdarzenia."
+        },
+        {
+            q: "Który zakres napięcia pracy licznika G-M nazywamy 'plateau'?",
+            answers: ["Zakres, w którym liczba impulsów jest stała mimo zmian napięcia", "Moment, w którym napięcie spada do zera", "Najniższe napięcie potrzebne do jonizacji"],
+            expl: "Plateau (płaskowyż) to obszar stabilnej pracy, gdzie drobne wahania zasilania nie wpływają na wynik zliczania."
+        },
+        {
+            q: "Dlaczego licznik G-M traci informację o energii cząstki pierwotnej?",
+            answers: ["Przez mechanizm całkowitego wyładowania w gazie", "Przez zbyt małą gęstość gazu argonu", "Przez zastosowanie par alkoholu"],
+            expl: "Wyładowanie w G-M jest tak silne, że amplituda impulsu zawsze osiąga maksimum, niszcząc dane o energii wejściowej."
+        },
+        {
+            q: "Jaki gaz szlachetny jest najczęściej spotykany w składzie gazu licznika G-M?",
+            answers: ["Argon", "Hel", "Ksenon"],
+            expl: "Argon jest standardowym składnikiem mieszaniny gazowej w tych licznikach."
+        },
+        {
+            q: "Po co do licznika G-M dodaje się pary gazów wieloatomowych (np. alkohol)?",
+            answers: ["Do wygaszania wyładowania", "Aby zwiększyć energię cząstek", "Aby zapobiec skraplaniu argonu"],
+            expl: "Pary gazów wieloatomowych pełnią rolę wygaszacza, zapobiegając niekończącym się wyładowaniom wtórnym."
+        },
+        {
+            q: "Komory jonizacyjne pracują bez wzmocnienia gazowego. Przy jakich napięciach pracują?",
+            answers: ["Niskich napięciach", "Wysokich napięciach (powyżej 1000V)", "Napięciu zmiennym AC"],
+            expl: "Niskie napięcie zapobiega powstawaniu lawin elektronowych (jonizacji wtórnej)."
+        },
+        {
+            q: "Do czego najczęściej stosuje się komory jonizacyjne w medycynie?",
+            answers: ["Do pomiaru dawki lub natężenia wiązki", "Do obrazowania struktur kostnych", "Do przyspieszania elektronów"],
+            expl: "Dzięki stabilności przy niskich napięciach są idealne do precyzyjnego mierzenia dawki promieniowania."
+        },
+        {
+            q: "W jakim kierunku podłączona jest dioda w detektorze półprzewodnikowym?",
+            answers: ["Zaporowym", "Przewodzenia", "Dowolnym"],
+            expl: "Podłączenie zaporowe tworzy obszar bez nośników, który zacznie przewodzić dopiero po uderzeniu promieniowania."
+        },
+        {
+            q: "Transformator w TK zmienia wartość napięcia. Co jest BŁĘDEM w jego opisie?",
+            answers: ["Twierdzenie, że zmienia on częstotliwość", "Twierdzenie, że zmienia on wolty", "Twierdzenie, że posiada uzwojenia"],
+            expl: "Transformator nie zmienia częstotliwości! Za to odpowiada odpowiedni generator lub falownik."
+        },
+        {
+            q: "Czym jest bariera zaporowa w półprzewodniku?",
+            answers: ["Obszarem na styku p-n pozbawionym swobodnych nośników", "Izolacją zewnętrzną kabla zasilającego", "Metalową osłoną detektora"],
+            expl: "To strefa 'pusta', w której prąd nie płynie, dopóki czynnik zewnętrzny (RTG) nie wytworzy tam ładunków."
+        },
+        {
+            q: "Kto w 1917 r. stworzył podstawy matematyczne tomografii?",
+            answers: ["Johann Radon", "Godfrey Hounsfield", "Allan Cormack"],
+            expl: "Radon udowodnił matematycznie, że obraz można odtworzyć z jego rzutów, co stało się fundamentem TK."
+        },
+        {
+            q: "Jaka jest szerokość przerwy energetycznej w półprzewodnikach?",
+            answers: ["Wąska (do 3 eV)", "Szeroka (powyżej 10 eV)", "Nie istnieje (0 eV)"],
+            expl: "Wąska przerwa pozwala na łatwiejsze przeskoczenie elektronów do pasma przewodnictwa niż w izolatorach."
+        },
+        {
+            q: "Gdzie muszą przeskoczyć elektrony z pasma walencyjnego, aby płynął prąd?",
+            answers: ["Do pasma przewodnictwa", "Do jądra atomowego", "Do bariery zaporowej"],
+            expl: "Dopiero w paśmie przewodnictwa elektrony mogą się swobodnie poruszać w materiale."
+        },
+        {
+            q: "Które nośniki są większościowe w półprzewodniku typu n?",
+            answers: ["Elektrony", "Dziury", "Protony"],
+            expl: "Typ 'n' (negative) charakteryzuje się nadmiarem ujemnych elektronów."
+        },
+        {
+            q: "Czym są 'dziury' w półprzewodniku typu p?",
+            answers: ["Nośnikami większościowymi", "Uszkodzeniami mechanicznymi kryształu", "Miejscami po neutronach"],
+            expl: "Dziury to brakujące elektrony, które zachowują się jak ruchomy ładunek dodatni (positive - p)."
+        },
+        {
+            q: "Na czym polega 'prąd dziurowy'?",
+            answers: ["Na zajmowaniu przez elektrony kolejnych wolnych miejsc w sieci", "Na przepływie gazu przez otwory w detektorze", "Na ruchu jąder atomowych w stronę anody"],
+            expl: "Prąd dziurowy to pozorny ruch ładunku dodatniego; w rzeczywistości to elektrony przeskakują na puste miejsca."
+        },
+        {
+            q: "Jak nazywamy samorzutne przemieszczanie się nośników przez złącze p-n?",
+            answers: ["Dyfuzja", "Konwekcja", "Jonizacja pierwotna"],
+            expl: "Dyfuzja wynika z różnicy stężeń ładunków po obu stronach złącza."
+        },
+        {
+            q: "Do czego (poza detekcją) służą półprzewodniki?",
+            answers: ["Do budowy tranzystorów i diod LED", "Do produkcji filtrów aluminiowych", "Do smarowania łożysk w gantry"],
+            expl: "Półprzewodniki są podstawą niemal całej współczesnej elektroniki użytkowej."
+        },
+        {
+            q: "Woksel w tomografii to odpowiednik piksela, który jest:",
+            answers: ["Trójwymiarowy (objętościowy)", "Czarno-biały", "Tylko okrągły"],
+            expl: "Voxel (Volume Pixel) reprezentuje fragment objętości badanego ciała."
+        },
+        {
+            q: "Wymień dwa podstawowe półprzewodniki samoistne:",
+            answers: ["Krzem (Si) i German (Ge)", "Złoto (Au) i Miedź (Cu)", "Ołów (Pb) i Wolfram (W)"],
+            expl: "Si oraz Ge to fundamenty fizyki ciała stałego i elektroniki."
+        },
+        {
+            q: "Jeśli dodasz Glin (3 el. walencyjne) do Germanu (4 el. walencyjne), powstanie:",
+            answers: ["Półprzewodnik typu p", "Półprzewodnik typu n", "Superconductor"],
+            expl: "Niedomiar jednego elektronu (3 zamiast 4) tworzy 'dziurę', czyli typ dodatni (p)."
+        },
+{
+            q: "Jak działa dioda półprzewodnikowa w kontekście kierunków przepływu prądu?",
+            answers: ["Przepuszcza prąd w kierunku przewodzenia, a blokuje w zaporowym", "Blokuje prąd w obu kierunkach", "Przepuszcza prąd tylko w kierunku zaporowym"],
+            expl: "Dioda działa jak zawór jednokierunkowy. W detektorach promieniowania wykorzystujemy ją w trybie zaporowym."
+        },
+        {
+            q: "Na czym polega zjawisko prądu dziurowego?",
+            answers: ["Na zajmowaniu wolnych miejsc w sieci przez sąsiednie elektrony", "Na ruchu jąder atomowych w stronę katody", "Na przepływie dziur przez przewody miedziane"],
+            expl: "Elektrony 'skaczą' na puste miejsca, co daje złudzenie ruchu dodatnich dziur w przeciwnym kierunku."
+        },
+        {
+            q: "Jakie są dwie główne funkcje tranzystora?",
+            answers: ["Wzmacnianie sygnałów lub funkcja przełącznika", "Wytwarzanie promieniowania X lub filtrowanie wiązki", "Pomiar dawki lub chłodzenie anody"],
+            expl: "Tranzystor może wzmocnić słaby sygnał z detektora lub działać jak szybki, elektroniczny włącznik/wyłącznik."
+        },
+        {
+            q: "W którym półprzewodniku samoistnym przerwa energetyczna jest mniejsza?",
+            answers: ["W Germanie (Ge) - ok. 0,67 eV", "W Krzemie (Si) - ok. 1,1 eV", "W obu jest identyczna i wynosi 3 eV"],
+            expl: "German ma mniejszą przerwę (0,67 eV), co czyni go bardziej czułym na energię niż krzem (1,1 eV)."
+        },
+        {
+            q: "Jak nazywamy proces przemieszczania się nośników po złączeniu typu n i p?",
+            answers: ["Dyfuzja", "Konwekcja", "Polaryzacja"],
+            expl: "Dyfuzja to samorzutne przenikanie się elektronów i dziur w celu wyrównania stężeń na złączu."
+        },
+        {
+            q: "Co jest głównym celem filtrowania promieniowania w lampie rentgenowskiej?",
+            answers: ["Eliminacja niskoenergetycznego ('miękkiego') promieniowania", "Zwiększenie dawki pochłoniętej przez pacjenta", "Rozproszenie wiązki na większy obszar"],
+            expl: "Miękkie promieniowanie nie przechodzi przez pacjenta (nie tworzy obrazu), a jedynie niepotrzebnie zwiększa dawkę promieniowania w skórze."
+        },
+        {
+            q: "Na czym fizycznie polega filtrowanie wiązki RTG?",
+            answers: ["Na selektywnym zatrzymaniu fotonów o niskiej energii przez absorber", "Na odbiciu fotonów od lustra wewnątrz lampy", "Na mechanicznym przesłonięciu wiązki ołowiem"],
+            expl: "Filtr (absorber) zatrzymuje fotony 'słabe', dzięki czemu wiązka staje się 'twardsza' i bardziej przenikliwa."
+        },
+        {
+            q: "Które z wymienionych materiałów są standardowo używane do filtrowania?",
+            answers: ["Aluminium (Al), Miedź (Cu), Cyna (Sn)", "Ołów (Pb), Wolfram (W), Złoto (Au)", "Plastik, Szkło, Drewno"],
+            expl: "Al, Cu i Sn to najczęstsze materiały filtracyjne dopasowane do różnych energii wiązki."
+        },
+        {
+            q: "Jakie materiały filtracyjne stosuje się specyficznie w mammografii?",
+            answers: ["Molibden (Mo), Rod (Rh), Srebro (Ag)", "Ołów (Pb) i Aluminium (Al)", "Tylko miedź (Cu)"],
+            expl: "W mammografii potrzebujemy bardzo specyficznych energii, dlatego używa się filtrów z Mo, Rh lub Ag."
+        },
+        {
+            q: "Po włożeniu płytki 3mm Al pod kolimator, wiązka zostanie:",
+            answers: ["'Utwardzona' (odfiltrowane fotony poniżej 20-30 keV)", "'Zmiękczona' (zostaną tylko fotony o niskiej energii)", "Całkowicie zablokowana"],
+            expl: "Aluminium pochłonie miękkie fotony, zostawiając te o wyższej energii, które lepiej przenikają przez ciało."
+        },
+        {
+            q: "Do czego służy badanie mammograficzne?",
+            answers: ["Do wczesnego wykrywania nowotworów piersi", "Do obrazowania naczyń krwionośnych mózgu", "Do oceny gęstości kości śródstopia"],
+            expl: "Mammografia to kluczowe badanie przesiewowe w kierunku raka piersi."
+        },
+        {
+            q: "Z jakiego materiału najczęściej wykonana jest anoda w aparacie mammograficznym?",
+            answers: ["Z molibdenu (Mo) lub rodu (Rh)", "Z wolframu (W) pokrytego złotem", "Z czystej miedzi (Cu)"],
+            expl: "Mo i Rh pozwalają uzyskać promieniowanie charakterystyczne idealne do kontrastowania tkanek miękkich piersi."
+        },
+        {
+            q: "Jak działa filtr Mo (molibdenowy) w lampie mammograficznej?",
+            answers: ["Przepuszcza promieniowanie charakterystyczne Mo, a resztę silnie pochłania", "Przepuszcza tylko fotony o najwyższych energiach (powyżej 100 keV)", "Działa jak soczewka skupiająca promieniowanie"],
+            expl: "Filtr Mo 'zawęża' widmo do zakresu optymalnego dla tkanek miękkich, eliminując niepotrzebne składowe."
+        },
+        {
+            q: "Kto i w którym roku stworzył technikę angiografii?",
+            answers: ["Egas Moniz w 1927 r.", "Sven Seldinger w 1953 r.", "Godfrey Hounsfield w 1979 r."],
+            expl: "Egas Moniz, portugalski neurochirurg, jako pierwszy uwidocznił naczynia mózgowe."
+        },
+        {
+            q: "Na czym polega rewolucyjna technika Seldingera (1953)?",
+            answers: ["Na bezpiecznym wprowadzaniu cewników do naczyń", "Na matematycznym rzutowaniu wstecznym obrazu", "Na wynalezieniu kontrastu jodowego"],
+            expl: "Metoda Seldingera to standardowy sposób wprowadzania narzędzi do naczyń krwionośnych przez nakłucie igłą."
+        },
+        {
+            q: "Jaka jest główna różnica w obrazowaniu naczyń mózgu między Angio-TK a Angio-MR?",
+            answers: ["TK wymaga kontrastu, MR często pozwala na obrazowanie bez niego", "MR wymaga znacznie większej dawki promieniowania niż TK", "TK nie pokazuje naczyń żylnych, a MR tak"],
+            expl: "Rezonans magnetyczny (MR) może wykorzystywać przepływ krwi jako naturalny kontrast (np. sekwencja TOF)."
+        },
+        {
+            q: "Którzy badacze otrzymali Nagrodę Nobla za rozwój tomografii komputerowej w 1979 r.?",
+            answers: ["Hounsfield i Cormack", "Moniz i Seldinger", "Radon i Röntgen"],
+            expl: "Nagrodę przyznano za stworzenie podstaw technicznych (Hounsfield) i matematycznych (Cormack) TK."
+        },
+        {
+            q: "Jaką funkcję pełni absorber w procesie 'utwardzania' wiązki?",
+            answers: ["Selektywnie zatrzymuje fotony o niskiej energii", "Zmienia promieniowanie X w światło widzialne", "Zwiększa natężenie wiązki bez zmiany jej energii"],
+            expl: "Absorber (filtr) działa jak sito, które zatrzymuje najsłabsze fotony."
+        },
+        {
+            q: "Dlaczego miękkie promieniowanie (niskoenergetyczne) jest niepożądane w ogólnej diagnostyce?",
+            answers: ["Zwiększa dawkę u pacjenta nie wnosząc informacji do obrazu", "Powoduje zbyt jasny obraz, który oślepia radiologa", "Prowadzi do przegrzania anody w lampie"],
+            expl: "Fotony te zostają pochłonięte przez skórę i tkanki powierzchowne pacjenta, nie docierając do detektora."
+        },
+        {
+            q: "W jakiej dziedzinie medycyny pracował twórca angiografii, Egas Moniz?",
+            answers: ["W psychiatrii i neurochirurgii", "W kardiologii i ortopedii", "W stomatologii i okulistyce"],
+            expl: "Moniz poszukiwał sposobów na diagnozowanie chorób mózgu, co doprowadziło go do wynalezienia angiografii."
+        },
+        {
+            q: "Materiał filtra w mammografii (np. Mo) dobiera się tak, aby:",
+            answers: ["Zawęzić widmo do zakresu optymalnego dla tkanki miękkiej", "Rozszerzyć widmo na wszystkie możliwe energie", "Całkowicie zablokować promieniowanie charakterystyczne"],
+            expl: "W mammografii zależy nam na bardzo konkretnej energii, by odróżnić od siebie bardzo podobne tkanki miękkie."
+        },
+        {
+            q: "Kiedy wprowadzono kluczową dla kardiologii interwencyjnej technikę Seldingera?",
+            answers: ["W 1953 roku", "W 1927 roku", "W 1979 roku"],
+            expl: "Rok 1953 to przełom w dostępie naczyniowym, który umożliwił rozwój nowoczesnej angiografii."
+        },
+{
+            q: "Z czego składa się filtracja całkowita wiązki RTG?",
+            answers: ["Z sumy filtracji własnej i filtracji dodatkowej", "Wyłącznie z filtracji własnej (okienko lampy)", "Z filtracji dodatkowej i kratek przeciwrozproszeniowych"],
+            expl: "Filtracja całkowita to wszystko, co stoi na drodze wiązki: od okienka lampy i oleju (własna), po dołożone płytki metalu (dodatkowa)."
+        },
+        {
+            q: "Do czego służy filtr kompensacyjny (np. klinowy)?",
+            answers: ["Do wyrównania zaczernienia obrazu części ciała o różnej grubości", "Do całkowitego zablokowania promieniowania rozproszonego", "Do zwiększenia energii fotonów w całej wiązce"],
+            expl: "Filtr kompensacyjny stosujemy np. przy stopie – grubsza część filtra idzie nad cieńszą część ciała, by obraz był równomiernie naświetlony."
+        },
+        {
+            q: "Jaka jest zasada układania filtrów kombinowanych (złożonych z różnych metali)?",
+            answers: ["Materiał o wyższej liczbie atomowej (Z) zawsze bliżej źródła", "Materiał o niższej liczbie atomowej (Z) zawsze bliżej źródła", "Kolejność nie ma żadnego znaczenia dla widma"],
+            expl: "Zasada jest prosta: materiał o wyższym Z (np. miedź) idzie pierwszy, a materiał o niższym Z (np. aluminium) 'doczyszcza' promieniowanie charakterystyczne tego pierwszego."
+        },
+        {
+            q: "Jak nazywamy promieniowanie, które wychodzi poza obudowę lampy (nieszczelność)?",
+            answers: ["Promieniowanie upływu (leakage)", "Promieniowanie pierwotne", "Promieniowanie przechodzące (transmitted)"],
+            expl: "Promieniowanie upływu to promieniowanie niepożądane, wydostające się przez osłonę lampy."
+        },
+        {
+            q: "Które promieniowanie wymaga stosowania kratek przeciwrozproszeniowych?",
+            answers: ["Promieniowanie rozproszone", "Promieniowanie pierwotne", "Promieniowanie upływu"],
+            expl: "Promieniowanie rozproszone psuje kontrast, dlatego kratki eliminują fotony biegnące pod kątem."
+        },
+        {
+            q: "Jakie są typowe parametry pracy aparatu punktowego (stomatologicznego)?",
+            answers: ["70 kV i 8 mA", "25 kV i 100 mA", "120 kV i 5 mA"],
+            expl: "To standardowe parametry pozwalające na uzyskanie dobrego obrazu zęba przy zachowaniu bezpieczeństwa."
+        },
+        {
+            q: "Jaka jest dopuszczalna moc dawki promieniowania upływu w odległości 1m od ogniska?",
+            answers: ["1,0 mGy/h (dla stomatologicznych 0,25 mGy/h)", "10,0 mGy/h (dla wszystkich aparatów)", "0,1 mGy/h (dla stomatologicznych 1,0 mGy/h)"],
+            expl: "Normy te są bardzo rygorystyczne, zwłaszcza dla aparatów stomatologicznych, przy których personel często przebywa bliżej urządzenia."
+        },
+        {
+            q: "Jaka jest minimalna filtracja całkowita głowicy w stomatologii?",
+            answers: ["2 mm Al", "0.5 mm Al", "5 mm Cu"],
+            expl: "2 mm aluminium to standardowa bariera dla miękkiego promieniowania w aparatach wewnątrzustnych."
+        },
+        {
+            q: "Na czym polega mammografia cyfrowa pośrednia (CR)?",
+            answers: ["Na wykorzystaniu płyt fosforowych wymagających odczytu w skanerze", "Na bezpośrednim przesyłaniu obrazu kablem do monitora", "Na naświetlaniu klasycznej kliszy rentgenowskiej"],
+            expl: "W systemie CR obraz zapisuje się na płycie fosforowej, którą trzeba potem włożyć do czytnika (skanera)."
+        },
+        {
+            q: "Jak działa nowoczesny detektor paskowy w mammografii?",
+            answers: ["Przesuwa się wraz z lampą skanując sutek wiązką wachlarzowatą", "Pozostaje nieruchomy podczas gdy lampa wykonuje obrót o 360 stopni", "Wykorzystuje gaz xenonowy do zliczania fotonów"],
+            expl: "Detektor paskowy krzemowy skanuje tkankę fragment po fragmencie, co zmniejsza ilość promieniowania rozproszonego."
+        },
+        {
+            q: "Dlaczego uciskanie piersi podczas mammografii jest konieczne?",
+            answers: ["Zmniejsza grubość tkanki (mniejsza dawka) i zapobiega poruszeniu", "Zwiększa temperaturę tkanki dla lepszego kontrastu", "Wymusza szybszy przepływ krwi przez naczynia"],
+            expl: "Ucisk to mniejsza grubość (foton ma łatwiejszą drogę) oraz unieruchomienie, co skutkuje ostrzejszym obrazem."
+        },
+        {
+            q: "Dlaczego w mammografii używa się anody molibdenowej zamiast wolframowej?",
+            answers: ["Bo Mo wytwarza energię 17,5-19,6 keV, idealną dla tkanek miękkich", "Bo wolfram topi się przy niskich napięciach stosowanych w mammografii", "Bo molibden jest tańszy i lżejszy od wolframu"],
+            expl: "Wolfram daje zbyt 'twarde' promieniowanie. Molibden daje idealne energie (ok. 17-19 keV), by zobaczyć różnice w tkankach piersi."
+        },
+        {
+            q: "Jaka jest główna rola filtru molibdenowego?",
+            answers: ["Przepuszcza ok. 17-19 keV, a odcina energie powyżej 20 keV", "Wzmacnia fotony o energii powyżej 50 keV", "Zmienia kierunek biegu wiązki promieniowania"],
+            expl: "Filtr molibdenowy w połączeniu z taką samą anodą tworzy widmo niemal monochromatyczne (jednorodne)."
+        },
+        {
+            q: "Co to jest zjawisko 'K-edge' (krawędź absorpcji K) dla molibdenu?",
+            answers: ["Gwałtowny wzrost pochłaniania promieniowania powyżej 20 keV", "Moment, w którym anoda zaczyna emitować elektrony", "Najwyższa temperatura, jaką może osiągnąć filtr"],
+            expl: "Dzięki K-edge filtr 'wie', kiedy przestać przepuszczać fotony, skutecznie odcinając twarde promieniowanie hamowania."
+        },
+        {
+            q: "Kiedy w mammografii wybiera się anodę lub filtr z Rodu (Rh)?",
+            answers: ["Przy badaniu piersi większych i bardziej gęstych", "Wyłącznie przy badaniu implantów piersiowych", "Zawsze, bo rod jest trwalszy od molibdenu"],
+            expl: "Rod daje energię ok. 20-22 keV. Jest ona nieco wyższa (bardziej przenikliwa), co pomaga prześwietlić gęstszą tkankę."
+        },
+        {
+            q: "Jaki zakres energii charakteryzuje promieniowanie charakterystyczne Rodu?",
+            answers: ["ok. 20,2 keV - 22,7 keV", "ok. 17,5 keV - 19,6 keV", "ok. 60,0 keV - 75,0 keV"],
+            expl: "Te kilka dodatkowych keV w porównaniu do molibdenu robi ogromną różnicę w przenikliwości wiązki."
+        },
+        {
+            q: "Który z powodów stosowania zestawu Mo/Mo jest najważniejszy w mammografii?",
+            answers: ["Maksymalizacja kontrastu tkankowego", "Skrócenie czasu badania do minimum", "Zwiększenie trwałości lampy RTG"],
+            expl: "W mammografii szukamy bardzo małych zmian w tkankach o podobnej gęstości, więc kontrast jest absolutnym priorytetem."
+        },
+        {
+            q: "Dlaczego optymalizacja dawki w mammografii polega na filtrowaniu?",
+            answers: ["Bo usuwamy fotony, które nie tworzą obrazu, a obciążają pacjentkę", "Bo filtry zamieniają promieniowanie X na światło widzialne", "Bo filtr skraca drogę fotonów do detektora"],
+            expl: "Filtrowanie usuwa 'śmieciowe' fotony, które zostałyby pochłonięte przez skórę, nie niosąc żadnej diagnozy."
+        },
+        {
+            q: "Jakie napięcie (kV) jest typowe dla badania mammograficznego?",
+            answers: ["25 – 30 kV", "70 – 90 kV", "120 – 140 kV"],
+            expl: "Niskie napięcie jest kluczowe dla uzyskania wysokiego kontrastu tkanek miękkich."
+        },
+        {
+            q: "Co oznacza, że widmo po filtracji Mo jest 'niemal monochromatyczne'?",
+            answers: ["Składa się z fotonów o bardzo zbliżonej energii", "Ma tylko jeden kolor na monitorze komputera", "Składa się wyłącznie z promieniowania rozproszonego"],
+            expl: "Monochromatyczne oznacza jednoenergetyczne. Dzięki filtrowi wiązka jest bardzo 'czysta' i przewidywalna."
+        },
+        {
+            q: "Który z filtrów 'utwardzi' wiązkę najbardziej?",
+            answers: ["Rh (Rod)", "Mo (Molibden)", "Al (Aluminium) o grubości 0.5 mm"],
+            expl: "Z wymienionych w kontekście mammografii, Rod (Rh) daje najbardziej przenikliwą (najtwardszą) wiązkę."
+        },
+        {
+            q: "W systemie mammografii cyfrowej CR, skaner służy do:",
+            answers: ["Odczytu sygnału z płyt fosforowych", "Wywołania klasycznej kliszy chemicznej", "Chłodzenia detektora krzemowego"],
+            expl: "Skaner CR 'wyciąga' ukryty obraz z płyt pamięciowych za pomocą lasera."
+        },
+        {
+            q: "Zjawisko K-edge występuje w:",
+            answers: ["Filtrze molibdenowym", "Stole pacjenta", "Kratce przeciwrozproszeniowej"],
+            expl: "To cecha fizyczna materiału filtra, która pozwala na selektywną filtrację energii."
+        },
+        {
+            q: "Użycie wolframu w mammografii zamiast molibdenu spowodowałoby:",
+            answers: ["Spadek kontrastu obrazu (zbyt przenikliwa wiązka)", "Zwiększenie ostrości obrazu", "Zmniejszenie czasu ekspozycji o połowę"],
+            expl: "Twarde promieniowanie wolframu 'przeleciałoby' przez tkankę piersi bez oddziaływania, dając szary, nieczytelny obraz."
+        },
+// --- MEDYCYNA NUKLEARNA (Planarne, SPECT, PET) ---
+        {
+            q: "Ile impulsów zbiera się zazwyczaj w badaniu planarnym, aby obraz był wiarygodny?",
+            answers: ["Od 300 000 do 1 000 000", "Dokładnie 50 000", "Powyżej 10 milionów"],
+            expl: "Taka liczba impulsów zapewnia odpowiednią statystykę i jakość obrazu przy nieruchomej kamerze."
+        },
+        {
+            q: "Co jest głównym celem scyntygrafii planarnej (statycznej)?",
+            answers: ["Ocena kształtu i położenia narządu", "Pomiar szybkości przepływu krwi w czasie rzeczywistym", "Badanie metabolizmu glukozy"],
+            expl: "Badanie statyczne pokazuje strukturę, wielkość i ewentualne ubytki w narządzie w danej chwili."
+        },
+        {
+            q: "Jak często wykonuje się zdjęcia w badaniu dynamicznym (np. nerek)?",
+            answers: ["W krótkich odstępach, np. co 2–5 sekund", "Raz na godzinę", "Co 15 minut przez całą dobę"],
+            expl: "Krótkie odstępy pozwalają śledzić drogę radiofarmaceutyku: napływ, gromadzenie i wydalanie."
+        },
+        {
+            q: "Na czym polega badanie bramkowane (Gated) w medycynie nuklearnej?",
+            answers: ["Na synchronizacji rejestracji z EKG pacjenta", "Na zliczaniu impulsów tylko przy wdechu", "Na mechanicznym obracaniu detektora wokół serca"],
+            expl: "Wykorzystuje się załamek R z EKG, aby nałożyć na siebie fazy skurczu i rozkurczu serca z wielu cykli."
+        },
+        {
+            q: "Jaki element zapisu EKG jest kluczowy dla synchronizacji badania bramkowanego?",
+            answers: ["Załamek R", "Załamek P", "Odcinek ST"],
+            expl: "Załamek R wyznacza początek cyklu pracy serca, co pozwala 'posegregować' impulsy do odpowiednich faz obrazu."
+        },
+        {
+            q: "Co oznacza skrót SPECT?",
+            answers: ["Tomografia emisyjna pojedynczego fotonu", "Tomografia pozytonowa", "Spektroskopia masowa"],
+            expl: "Single Photon Emission Computed Tomography – wykorzystuje klasyczne izotopy gamma (np. Technet)."
+        },
+        {
+            q: "Jaka jest główna zaleta SPECT w porównaniu do badania planarnego?",
+            answers: ["Lepszy kontrast, rozdzielczość i obraz 3D", "Krótszy czas badania o połowę", "Brak konieczności podawania izotopu"],
+            expl: "Dzięki rotacji głowicy SPECT pozwala na precyzyjną lokalizację zmian w trzech wymiarach."
+        },
+        {
+            q: "Jakie dwa parametry charakteryzują fotony po zjawisku anihilacji w PET?",
+            answers: ["Energia 511 keV i kąt 180°", "Energia 140 keV i kąt 90°", "Energia 1 MeV i kąt 180°"],
+            expl: "Anihilacja pozytonu z elektronem zawsze daje dwa fotony o energii 511 keV lecące w przeciwne strony."
+        },
+        {
+            q: "Z jakiego kryształu najczęściej wykonany jest scyntylator w gammakamerze?",
+            answers: ["NaJ(Tl) - jodek sodu domieszkowany talem", "Krzem domieszkowany borem", "Szkło ołowiowe"],
+            expl: "Jodek sodu z talem jest niezwykle wydajny w zamianie promieniowania gamma na błyski światła."
+        },
+        {
+            q: "Jaką funkcję pełni kolimator ołowiany (tzw. 'sito')?",
+            answers: ["Odrzuca fotony lecące pod złym kątem, poprawiając ostrość", "Wzmacnia energię fotonów gamma", "Chroni pacjenta przed polem magnetycznym"],
+            expl: "Kolimator przepuszcza tylko fotony prostopadłe, eliminując te, które 'rozmazałyby' obraz."
+        },
+        {
+            q: "Dlaczego pacjent przed badaniem PET musi być na czczo i unikać ćwiczeń?",
+            answers: ["By radioznacznik (cukier) nie poszedł do mięśni zamiast w zmiany", "By nie doszło do pęknięcia kryształu w detektorze", "By obniżyć ciśnienie tętnicze krwi"],
+            expl: "PET najczęściej bada metabolizm glukozy (FDG). Wysiłek 'ściąga' glukozę do mięśni, fałszując wynik badania."
+        },
+        {
+            q: "Gdzie produkuje się krótkożyciowe izotopy do badań PET?",
+            answers: ["W cyklotronie", "W reaktorze atomowym", "W kopalniach uranu"],
+            expl: "Cyklotron pozwala na produkcję izotopów na miejscu w szpitalu/centrum, co jest ważne przy ich krótkim czasie życia."
+        },
+
+        // --- MRI (Magnesy i Zjawiska) ---
+        {
+            q: "Z jakiego stopu wykonane jest uzwojenie magnesów nadprzewodzących w MRI?",
+            answers: ["Niobu z tytanem (NbTi)", "Miedzi z aluminium", "Żelaza z ołowiem"],
+            expl: "Stop niobu z tytanem wykazuje nadprzewodnictwo w bardzo niskich temperaturach."
+        },
+        {
+            q: "W jakiej temperaturze pracują magnesy nadprzewodzące MRI (w ciekłym helu)?",
+            answers: ["Ok. 4 K (-269°C)", "Ok. 273 K (0°C)", "Ok. 77 K (-196°C)"],
+            expl: "Ciekły hel pozwala osiągnąć temperaturę bliską zeru absolutnemu, eliminując oporność elektryczną."
+        },
+        {
+            q: "Co dzieje się z opornością elektryczną w stanie nadprzewodnictwa?",
+            answers: ["Wynosi 0 (prąd płynie bezstratnie)", "Gwałtownie rośnie", "Zmienia się w oporność magnetyczną"],
+            expl: "Brak oporu pozwala na utrzymanie potężnego pola magnetycznego bez ciągłego pobierania prądu."
+        },
+        {
+            q: "Czym jest zjawisko 'Quench' w MRI?",
+            answers: ["Gwałtownym wyparowaniem helu i utratą nadprzewodnictwa", "Nagłym zwiększeniem rozdzielczości obrazu", "Awarią systemu chłodzenia wodnego anody"],
+            expl: "Quench to sytuacja awaryjna – hel zamienia się w gaz i ucieka, co wiąże się z ryzykiem uduszenia w pomieszczeniu."
+        },
+        {
+            q: "Jak inaczej nazywamy relaksację poprzeczną (T2)?",
+            answers: ["Relaksacją spin-spin", "Relaksacją spin-sieć", "Relaksacją Larmora"],
+            expl: "T2 opisuje oddziaływania między samymi spinami (protonami), prowadzące do utraty koherencji fazowej."
+        },
+        {
+            q: "Na czym polega relaksacja T2 po wyłączeniu impulsu radiowego?",
+            answers: ["Na utracie koherencji (zgrania) fazowej protonów", "Na powrocie magnetyzacji do osi Z", "Na wzmocnieniu sygnału FID"],
+            expl: "Protony przestają 'kręcić się' w tym samym tempie i ich sygnały zaczynają się znosić."
+        },
+        {
+            q: "Dlaczego jądro wodoru (proton) zachowuje się jak mały magnes?",
+            answers: ["Bo posiada ładunek dodatni i wiruje (ma spin)", "Bo zawiera w środku drobinki żelaza", "Bo przyciąga elektrony z orbity"],
+            expl: "Ruch ładunku elektrycznego (rotacja protonu) wytwarza pole magnetyczne – to tzw. moment magnetyczny."
+        },
+        {
+            q: "Jak nazywa się ruch protonu w silnym polu magnetycznym (przypominający bączka)?",
+            answers: ["Precesja Larmora", "Dyfuzja", "Anihilacja"],
+            expl: "Precesja to specyficzne 'zataczanie się' osi obrotu protonu pod wpływem zewnętrznego pola B0."
+        },
+        {
+            q: "Zgodnie z równaniem Larmora, częstotliwość precesji jest:",
+            answers: ["Wprost proporcjonalna do siły magnesu (B0)", "Odwrotnie proporcjonalna do temperatury", "Niezależna od rodzaju jądra"],
+            expl: "Im silniejszy magnes, tym szybciej protony wirują (precesują)."
+        },
+        {
+            q: "Do czego służą cewki gradientowe w MRI?",
+            answers: ["Do kodowania przestrzennego (dzielenia na warstwy i piksele)", "Do wytwarzania głównego pola magnetycznego B0", "Do chłodzenia pacjenta falą radiową"],
+            expl: "Gradienty zmieniają pole magnetyczne w zależności od miejsca, dzięki czemu wiemy, skąd pochodzi sygnał."
+        },
+        {
+            q: "Ile zestawów cewek gradientowych znajduje się w MRI?",
+            answers: ["Trzy (X, Y, Z)", "Tylko jeden główny", "Dwa (dodatni i ujemny)"],
+            expl: "Trzy zestawy odpowiadają trzem osiom w przestrzeni, umożliwiając przekroje w dowolnej płaszczyźnie."
+        },
+        {
+            q: "Jak nazywa się sygnał odbierany od pacjenta zaraz po pobudzeniu falą radiową?",
+            answers: ["Sygnał FID (Free Induction Decay)", "Sygnał EKG", "Echo spinowe"],
+            expl: "FID to sygnał wolnego zaniku indukcji – pierwszy sygnał jaki 'oddaje' pacjent."
+        },
+        {
+            q: "Kiedy występuje zjawisko rezonansu magnetycznego?",
+            answers: ["Gdy częstotliwość fali radiowej = częstotliwości Larmora", "Gdy pole magnetyczne zostanie wyłączone", "Tylko przy temperaturze 0 stopni Celsjusza"],
+            expl: "Tylko przy zgodności tych częstotliwości jądra mogą selektywnie pochłonąć energię."
+        },
+        {
+            q: "Jaka jest częstotliwość rezonansowa wodoru w polu o sile 1 Tesli (1T)?",
+            answers: ["42,6 MHz", "140 MHz", "511 kHz"],
+            expl: "To stała fizyczna dla wodoru przy polu 1T; przy 1,5T będzie to ok. 64 MHz."
+        },
+        {
+            q: "Skąd bierze się charakterystyczne stukanie (hałas) podczas badania MRI?",
+            answers: ["Z działania sił elektrodynamicznych na cewki gradientowe", "Z mechanicznego obracania się magnesu", "Z pompowania helu do wnętrza gantry"],
+            expl: "Szybkie włączanie i wyłączanie prądu w cewkach gradientowych w silnym polu powoduje ich mikrodrgania i hałas."
+        },
+        {
+            q: "Który typ magnesu MRI nie potrzebuje prądu do działania?",
+            answers: ["Magnes stały", "Magnes oporowy", "Magnes nadprzewodzący"],
+            expl: "Magnesy stałe są zawsze namagnesowane, są ciężkie i mają mniejszą siłę pola, ale są tanie w eksploatacji."
+        },
+        {
+            q: "Główną wadą magnesów oporowych jest:",
+            answers: ["Duży pobór prądu i konieczność chłodzenia wodą", "Konieczność stosowania ciekłego helu", "Brak możliwości wyłączenia guzikiem"],
+            expl: "Magnesy oporowe to w zasadzie wielkie elektromagnesy – grzeją się i zużywają mnóstwo energii."
+        },
+        {
+            q: "Który typ magnesu MRI jest uważany za najstabilniejszy i najsilniejszy?",
+            answers: ["Nadprzewodzący", "Stały", "Oporowy"],
+            expl: "Magnesy nadprzewodzące oferują najwyższe pola (1.5T, 3T i więcej) przy doskonałej stabilności."
+        },
+
+        // --- DODATKOWE NIUANSE I DETALE ---
+        {
+            q: "Co to jest współczynnik gyromagnetyczny (gamma) w równaniu Larmora?",
+            answers: ["Stała charakterystyczna dla danego rodzaju jądra", "Prędkość światła w polu magnetycznym", "Współczynnik grubości warstwy"],
+            expl: "Każdy pierwiastek ma swoją gammę – dlatego wodór rezonuje przy innej częstotliwości niż np. węgiel."
+        },
+        {
+            q: "Scyntygrafia nerek, w której oceniamy wydalanie moczu, to badanie:",
+            answers: ["Dynamiczne", "Planarne statyczne", "Bramkowane"],
+            expl: "Ocena czynności (procesu w czasie) to zawsze domena badań dynamicznych."
+        },
+        {
+            q: "W MRI, kodowanie przestrzenne sygnału jest możliwe dzięki:",
+            answers: ["Gradientom pola magnetycznego", "Szybkości obrotowej gantry", "Zastosowaniu kontrastu jodowego"],
+            expl: "Gradienty sprawiają, że w każdym punkcie ciała pole magnetyczne jest nieco inne, co zmienia częstotliwość precesji."
+        },
+        {
+            q: "Dlaczego w MRI używamy głównie jądra wodoru?",
+            answers: ["Bo jest go najwięcej w organizmie (woda, tłuszcz)", "Bo jako jedyne posiada spin", "Bo nie pochłania promieniowania gamma"],
+            expl: "Wodór (jeden proton) daje najsilniejszy sygnał i jest wszechobecny w tkankach miękkich."
+        },
+        {
+            q: "Co się stanie z pacjentem w PET, jeśli poziom cukru we krwi będzie za wysoki?",
+            answers: ["Obraz będzie niewyraźny (konkurencja glukozy z radioznacznikiem)", "Pacjent zacznie świecić w ciemności", "Magnes przyciągnie glukozę do serca"],
+            expl: "Zwyczajna glukoza 'wygra' z tą promieniotwórczą (FDG) i detektor nie zobaczy zmian nowotworowych."
+        },
+        {
+            q: "W SPECT głowica gammakamery:",
+            answers: ["Obraca się wokół pacjenta", "Jest nieruchoma, porusza się stół", "Wytwarza pole magnetyczne"],
+            expl: "Rotacja głowicy pozwala na zebranie rzutów z każdej strony i rekonstrukcję 3D."
+        },
+        {
+            q: "Jednostką indukcji magnetycznej stosowaną w MRI jest:",
+            answers: ["Tesla (T)", "Becquerel (Bq)", "Sievert (Sv)"],
+            expl: "Tesla (T) określa siłę głównego pola magnetycznego (np. 1.5T)."
+        },
+        {
+            q: "Zjawisko relaksacji podłużnej (T1) dotyczy:",
+            answers: ["Powrotu magnetyzacji do stanu równowagi wzdłuż pola B0", "Zaniku sygnału w płaszczyźnie poprzecznej", "Anihilacji pozytonów"],
+            expl: "T1 to czas, w którym spiny 'oddają' energię do otoczenia (sieci) i wracają do pionu."
+        },
+        {
+            q: "Który magnes MRI można najszybciej i najbezpieczniej wyłączyć w razie wypadku?",
+            answers: ["Oporowy", "Nadprzewodzący", "Stały"],
+            expl: "Magnes oporowy wystarczy odciąć od prądu. Nadprzewodzący wymaga procedury zrzutu helu (Quench)."
+        },
+        {
+            q: "Radiofarmaceutyk w medycynie nuklearnej składa się z:",
+            answers: ["Izotopu promieniotwórczego i nośnika (leku)", "Kontrastu jodowego i wody", "Helu i metalu"],
+            expl: "Izotop świeci, a nośnik decyduje, do którego narządu (np. kości, serca) ma on trafić."
+        },
+        {
+            q: "Jaką energię ma foton gamma emitowany przez najpopularniejszy izotop – Technet 99m?",
+            answers: ["140 keV", "511 keV", "1.1 MeV"],
+            expl: "To kluczowa wartość dla ustawienia 'okna energetycznego' w gammakamerze."
+        },
+        {
+            q: "Relaksacja T1 jest nazywana relaksacją:",
+            answers: ["Spin-sieć", "Spin-spin", "Poprzeczną"],
+            expl: "Spin-sieć, ponieważ protony oddają energię otaczającej je strukturze materii (sieci)."
+        },
+// --- AKUSTYKA ---
+        {
+            q: "Czym charakteryzuje się fala podłużna (np. dźwięk w powietrzu)?",
+            answers: ["Drgania cząsteczek są równoległe do kierunku fali", "Drgania cząsteczek są prostopadłe do kierunku fali", "Cząsteczki nie drgają, porusza się tylko energia"],
+            expl: "W fali podłużnej cząsteczki ośrodka zagęszczają się i rozrzedzają w tym samym kierunku, w którym biegnie fala."
+        },
+        {
+            q: "Jak w akustyce definiujemy 'ton'?",
+            answers: ["Dźwięk prosty o jednej częstotliwości (sinusoida)", "Zjawisko złożone z wielu różnych częstotliwości", "Każdy dźwięk słyszalny dla człowieka"],
+            expl: "Ton to najprostszy element dźwięku, reprezentowany przez czystą falę sinusoidalną."
+        },
+        {
+            q: "Czym różni się 'dźwięk' od 'tonu' według Twoich notatek?",
+            answers: ["Dźwięk jest zjawiskiem złożonym z wielu tonów", "Dźwięk ma zawsze niższą częstotliwość niż ton", "Dźwięk to fala poprzeczna, a ton to podłużna"],
+            expl: "Większość dźwięków, które słyszymy, to złożone nakładanie się wielu tonów o różnych częstotliwościach."
+        },
+        {
+            q: "Co dzieje się z wysokością dźwięku w efekcie Dopplera, gdy źródło przybliża się do nas?",
+            answers: ["Częstotliwość rośnie (dźwięk staje się wyższy)", "Częstotliwość spada (dźwięk staje się niższy)", "Wysokość dźwięku pozostaje bez zmian"],
+            expl: "Skracanie się fali przed poruszającym się źródłem powoduje, że odbieramy dźwięk o wyższej częstotliwości."
+        },
+        {
+            q: "Gdy karetka na sygnale oddala się od obserwatora, słyszy on dźwięk:",
+            answers: ["Niższy (częstotliwość spada)", "Wyższy (częstotliwość rośnie)", "O tej samej wysokości, ale głośniejszy"],
+            expl: "Oddalanie się źródła powoduje 'rozciąganie' fali dźwiękowej, co obniża jej częstotliwość."
+        },
+
+        // --- BUDOWA ATOMU I CZĄSTKI ---
+        {
+            q: "Która cząstka w atomie decyduje o tym, z jakim pierwiastkiem mamy do czynienia?",
+            answers: ["Proton", "Neutron", "Elektron"],
+            expl: "Liczba protonów (liczba atomowa Z) jest unikalnym 'dowodem osobistym' każdego pierwiastka."
+        },
+        {
+            q: "Jaki ładunek i masę posiada proton?",
+            answers: ["Dodatni (+), masa ok. 1 u", "Ujemny (-), masa ok. 1 u", "Obojętny (0), masa znikoma"],
+            expl: "Protony stanowią główną masę jądra i nadają mu ładunek dodatni."
+        },
+        {
+            q: "Którą cząstkę nazywamy 'klejem' w jądrze atomowym?",
+            answers: ["Neutron", "Elektron", "Pozyton"],
+            expl: "Neutrony stabilizują jądro, niwelując odpychanie elektryczne między dodatnimi protonami."
+        },
+        {
+            q: "Co można powiedzieć o masie elektronu w porównaniu do protonu?",
+            answers: ["Jest znikoma (pomijalna)", "Jest identyczna jak masa protonu", "Jest dwukrotnie większa"],
+            expl: "Elektron jest niemal 2000 razy lżejszy od protonu, dlatego jego masę pomija się w liczbie masowej A."
+        },
+        {
+            q: "Czym jest pozyton, często spotykany w technice PET?",
+            answers: ["Antycząstką elektronu (masa ta sama, ładunek +)", "Odmianą neutronu o ładunku dodatnim", "Cząstką cięższą od protonu o ładunku ujemnym"],
+            expl: "Pozyton to dodatni elektron. Gdy spotka zwykły elektron, dochodzi do anihilacji."
+        },
+        {
+            q: "Izotopy to atomy tego samego pierwiastka, które różnią się liczbą:",
+            answers: ["Neutronów", "Protonów", "Elektronów na ostatniej powłoce"],
+            expl: "Mają tę samą liczbę protonów (to ten sam pierwiastek), ale różną liczbę neutronów (różnią się masą)."
+        },
+
+        // --- JEDNOSTKI I MIARY ---
+        {
+            q: "Co określa jednostka Bekrel [Bq]?",
+            answers: ["Aktywność (liczbę rozpadów na sekundę)", "Dawkę pochłoniętą przez pacjenta", "Skutki biologiczne promieniowania"],
+            expl: "1 Bq to dokładnie jeden rozpad jądra atomowego w ciągu jednej sekundy."
+        },
+        {
+            q: "Która jednostka mówi o energii promieniowania przyjętej przez kilogram tkanki (J/kg)?",
+            answers: ["Grej [Gy]", "Siwert [Sv]", "Bekrel [Bq]"],
+            expl: "Grej określa dawkę pochłoniętą, czyli czystą fizyczną energię zdeponowaną w materii."
+        },
+        {
+            q: "Dlaczego jednostka Siwert [Sv] jest najważniejsza w ochronie radiologicznej?",
+            answers: ["Bo uwzględnia skutki biologiczne promieniowania na człowieka", "Bo mierzy aktywność radiofarmaceutyku w strzykawce", "Bo jest jedyną jednostką uznawaną w Polsce"],
+            expl: "Siwert to dawka równoważna – uwzględnia fakt, że różne rodzaje promieniowania (np. alfa vs gamma) różnie szkodzą tkankom."
+        },
+        {
+            q: "Częstotliwość drgań (np. w akustyce lub rezonansie) mierzymy w:",
+            answers: ["Hercach [Hz]", "Grejach [Gy]", "Kiurach [Ci]"],
+            expl: "Hz określa liczbę cykli (drgań) na sekundę."
+        },
+        {
+            q: "Ile Bekreli (Bq) mieści się w 1 Kiurze (Ci)?",
+            answers: ["37 miliardów (37 GBq)", "1 milion (1 MBq)", "Dokładnie 100 Bq"],
+            expl: "1 Ci = 37 GBq. To stara jednostka aktywności, wciąż czasem spotykana w literaturze."
+        },
+
+        // --- ZAPIS I SYMBOLE ---
+        {
+            q: "W symbolu ⁹⁹ᵐ₄₃Tc, co oznacza dolna liczba (43)?",
+            answers: ["Liczbę atomową Z (liczbę protonów)", "Liczbę masową A (protony + neutrony)", "Liczbę elektronów walencyjnych"],
+            expl: "Dolna liczba zawsze definiuje pierwiastek – w tym przypadku 43 to Technet."
+        },
+        {
+            q: "W symbolu ⁹⁹ᵐ₄₃Tc, co oznacza górna liczba (99)?",
+            answers: ["Liczbę masową A (sumę protonów i neutronów)", "Tylko liczbę neutronów", "Czas połowicznego rozpadu"],
+            expl: "Liczba masowa mówi nam o całkowitej liczbie cząstek ciężkich (nukleonów) w jądrze."
+        },
+        {
+            q: "Co oznacza litera 'm' przy liczbie masowej w symbolu ⁹⁹ᵐTc?",
+            answers: ["Stan izomeryczny (metastabilny) jądra", "Że atom jest metalem", "Masę mierzoną w miligramach"],
+            expl: "Litera 'm' oznacza, że jądro jest w stanie wzbudzonym (metastabilnym) i będzie emitować samą gammę."
+        },
+
+        // --- UZUPEŁNIAJĄCE I LOGICZNE ---
+        {
+            q: "Jeśli atom ma 6 protonów i 8 neutronów, jaka będzie jego liczba masowa A?",
+            answers: ["14", "6", "8"],
+            expl: "Liczba masowa A to suma protonów i neutronów (6 + 8 = 14)."
+        },
+        {
+            q: "Która cząstka ma ładunek ujemny?",
+            answers: ["Elektron", "Proton", "Pozyton"],
+            expl: "Elektron jest podstawowym nośnikiem ładunku ujemnego w atomie."
+        },
+        {
+            q: "Jednostka dawki pochłoniętej (Gy) to inaczej:",
+            answers: ["1 Dżul na 1 Kilogram (1 J / 1 kg)", "1 Rozpad na 1 Sekundę", "1 Kulomb na 1 Kilogram"],
+            expl: "Grej opisuje gęstość energii oddanej w masie ciała."
+        },
+        {
+            q: "Zmiana wysokości dźwięku pociągu, który nas mija, to:",
+            answers: ["Efekt Dopplera", "Zjawisko Quench", "Relaksacja spinowa"],
+            expl: "To klasyczny przykład zmiany częstotliwości odbieranej przy ruchu względnym źródła i obserwatora."
+        },
+        {
+            q: "Która cząstka nie posiada ładunku elektrycznego?",
+            answers: ["Neutron", "Proton", "Elektron"],
+            expl: "Neutron jest elektrycznie obojętny (stąd jego nazwa)."
+        },
+        {
+            q: "Promieniowanie charakterystyczne w mammografii wybieramy tak, by:",
+            answers: ["Uzyskać jak najlepszy kontrast tkanek miękkich", "Oświetlić jak największy obszar ciała", "Zmniejszyć wagę aparatu"],
+            expl: "Dobór energii (np. 17-19 keV dla Mo) jest kluczowy dla zobaczenia małych zmian w piersi."
+        },
+        {
+            q: "1 Bekrel to:",
+            answers: ["1 rozpad na sekundę", "37 miliardów rozpadów na sekundę", "Energia 1 dżula"],
+            expl: "Definicja Bq jest prosta: jedna przemiana jądrowa w jednostce czasu (sekundzie)."
+        },
+        {
+            q: "Moment magnetyczny protonu wynika z jego:",
+            answers: ["Ładunku i spinu (wirowania)", "Dużej masy", "Oddziaływania z neutronami"],
+            expl: "Wirujący ładunek zachowuje się jak mikroskopijny pętlowy prąd, tworząc pole magnetyczne."
+        },
+        {
+            q: "W ochronie radiologicznej dawkę skuteczną dla personelu podaje się w:",
+            answers: ["Siwertach (Sv) / milisiwertach (mSv)", "Grejach (Gy)", "Bekrelach (Bq)"],
+            expl: "Siwerty pozwalają monitorować rzeczywiste narażenie biologiczne pracowników."
+        },
+// --- AKUSTYKA ---
+        {
+            q: "Czym charakteryzuje się fala podłużna (np. dźwięk w powietrzu)?",
+            answers: ["Drgania cząsteczek są równoległe do kierunku fali", "Drgania cząsteczek są prostopadłe do kierunku fali", "Cząsteczki nie drgają, porusza się tylko energia"],
+            expl: "W fali podłużnej cząsteczki ośrodka zagęszczają się i rozrzedzają w tym samym kierunku, w którym biegnie fala."
+        },
+        {
+            q: "Jak w akustyce definiujemy 'ton'?",
+            answers: ["Dźwięk prosty o jednej częstotliwości (sinusoida)", "Zjawisko złożone z wielu różnych częstotliwości", "Każdy dźwięk słyszalny dla człowieka"],
+            expl: "Ton to najprostszy element dźwięku, reprezentowany przez czystą falę sinusoidalną."
+        },
+        {
+            q: "Czym różni się 'dźwięk' od 'tonu'?",
+            answers: ["Dźwięk jest zjawiskiem złożonym z wielu tonów", "Dźwięk ma zawsze niższą częstotliwość niż ton", "Dźwięk to fala poprzeczna, a ton to podłużna"],
+            expl: "Większość dźwięków, które słyszymy, to złożone nakładanie się wielu tonów o różnych częstotliwościach."
+        },
+        {
+            q: "Co dzieje się z wysokością dźwięku w efekcie Dopplera, gdy źródło przybliża się do nas?",
+            answers: ["Częstotliwość rośnie (dźwięk staje się wyższy)", "Częstotliwość spada (dźwięk staje się niższy)", "Wysokość dźwięku pozostaje bez zmian"],
+            expl: "Skracanie się fali przed poruszającym się źródłem powoduje, że odbieramy dźwięk o wyższej częstotliwości."
+        },
+        {
+            q: "Gdy karetka na sygnale oddala się od obserwatora, słyszy on dźwięk:",
+            answers: ["Niższy (częstotliwość spada)", "Wyższy (częstotliwość rośnie)", "O tej samej wysokości, ale głośniejszy"],
+            expl: "Oddalanie się źródła powoduje 'rozciąganie' fali dźwiękowej, co obniża jej częstotliwość."
+        },
+
+        // --- BUDOWA ATOMU I CZĄSTKI ---
+        {
+            q: "Która cząstka w atomie decyduje o tym, z jakim pierwiastkiem mamy do czynienia?",
+            answers: ["Proton", "Neutron", "Elektron"],
+            expl: "Liczba protonów (liczba atomowa Z) jest unikalnym 'dowodem osobistym' każdego pierwiastka."
+        },
+        {
+            q: "Jaki ładunek i masę posiada proton?",
+            answers: ["Dodatni (+), masa ok. 1 u", "Ujemny (-), masa ok. 1 u", "Obojętny (0), masa znikoma"],
+            expl: "Protony stanowią główną masę jądra i nadają mu ładunek dodatni. 1 u to jednostka masy atomowej."
+        },
+        {
+            q: "Którą cząstkę nazywamy 'klejem' w jądrze atomowym?",
+            answers: ["Neutron", "Elektron", "Pozyton"],
+            expl: "Neutrony są obojętne i stabilizują jądro, pomagając utrzymać protony blisko siebie."
+        },
+        {
+            q: "Co można powiedzieć o masie elektronu w porównaniu do protonu?",
+            answers: ["Jest znikoma (pomijalna)", "Jest identyczna jak masa protonu", "Jest dwukrotnie większa"],
+            expl: "Elektron jest niemal 2000 razy lżejszy od protonu, dlatego jego masę pomija się w ogólnym bilansie masy atomu."
+        },
+        {
+            q: "Czym jest pozyton, często spotykany w technice PET?",
+            answers: ["Antycząstką elektronu (masa ta sama, ładunek +)", "Odmianą neutronu o ładunku dodatnim", "Cząstką cięższą od protonu o ładunku ujemnym"],
+            expl: "Pozyton to 'dodatni elektron'. To on bierze udział w procesie anihilacji."
+        },
+        {
+            q: "Izotopy to atomy tego samego pierwiastka, które różnią się liczbą:",
+            answers: ["Neutronów", "Protonów", "Elektronów"],
+            expl: "Mają tę samą liczbę protonów (to ten sam pierwiastek), ale różną liczbę neutronów (różnią się masą)."
+        },
+
+        // --- JEDNOSTKI I MIARY ---
+        {
+            q: "Co określa jednostka Bekrel [Bq]?",
+            answers: ["Aktywność (liczbę rozpadów na sekundę)", "Dawkę pochłoniętą przez pacjenta", "Skutki biologiczne promieniowania"],
+            expl: "1 Bq to dokładnie jeden rozpad jądra atomowego w ciągu jednej sekundy."
+        },
+        {
+            q: "Która jednostka mówi o energii promieniowania przyjętej przez kilogram tkanki (1 J / 1 kg)?",
+            answers: ["Grej [Gy]", "Siwert [Sv]", "Bekrel [Bq]"],
+            expl: "Grej określa dawkę pochłoniętą, czyli czystą fizyczną energię przekazaną materii."
+        },
+        {
+            q: "Dlaczego jednostka Siwert [Sv] jest najważniejsza w ochronie radiologicznej?",
+            answers: ["Bo uwzględnia skutki biologiczne promieniowania na człowieka", "Bo mierzy aktywność radiofarmaceutyku", "Bo jest jedyną jednostką używaną w medycynie"],
+            expl: "Siwert to dawka równoważna – uwzględnia szkodliwość biologiczną różnych rodzajów promieniowania."
+        },
+        {
+            q: "Ile Bekreli (Bq) mieści się w 1 Kiurze (Ci)?",
+            answers: ["37 miliardów (37 GBq)", "1 milion (1 MBq)", "Dokładnie 100 Bq"],
+            expl: "1 Ci = 37 000 000 000 Bq. To stara, bardzo duża jednostka aktywności."
+        },
+
+        // --- ZAPIS I SYMBOLE ---
+        {
+            q: "W symbolu elementu, liczba atomowa Z (na dole) to:",
+            answers: ["Liczba protonów", "Suma protonów i neutronów", "Liczba elektronów walencyjnych"],
+            expl: "Liczba atomowa Z na dole zapisu jest stała dla każdego pierwiastka."
+        },
+        {
+            q: "W symbolu elementu, liczba masowa A (na górze) to:",
+            answers: ["Suma protonów i neutronów", "Tylko liczba neutronów", "Masa samego jądra w gramach"],
+            expl: "Liczba masowa A mówi nam o łącznej liczbie 'ciężkich' cząstek w jądrze."
+        },
+        {
+            q: "W symbolu ⁹⁹ᵐ₄₃Tc, co oznacza litera 'm'?",
+            answers: ["Stan metastabilny (izomeryczny) jądra", "Że atom jest metalem", "Że izotop jest miękki"],
+            expl: "Litera 'm' oznacza, że jądro jest wzbudzone i emituje czystą energię gamma bez zmiany składu jądra."
+        },
+
+        // --- DODATKOWE ---
+        {
+            q: "Jednostką częstotliwości (np. w rezonansie lub akustyce) jest:",
+            answers: ["Herc [Hz]", "Grej [Gy]", "Tesla [T]"],
+            expl: "Herc określa liczbę zdarzeń (drgań) powtarzających się w ciągu jednej sekundy."
+        },
+        {
+            q: "Która cząstka ma ładunek ujemny?",
+            answers: ["Elektron", "Proton", "Neutron"],
+            expl: "Elektron to podstawowy nośnik ładunku ujemnego."
+        },
+        {
+            q: "Która cząstka jest obojętna elektrycznie?",
+            answers: ["Neutron", "Proton", "Pozyton"],
+            expl: "Neutron ma ładunek 0, co pozwala mu 'sklejać' jądro atomowe."
+        },
+        {
+            q: "Jeśli atom ma 6 protonów i 8 neutronów, jego liczba masowa A wynosi:",
+            answers: ["14", "6", "8"],
+            expl: "A = 6 (protony) + 8 (neutrony) = 14."
+        },
+        {
+            q: "Zmiana częstotliwości Larmora w MRI jest podstawą:",
+            answers: ["Kodowania przestrzennego (gradientów)", "Wytwarzania helu", "Anihilacji"],
+            expl: "Dzięki zmianie częstotliwości w różnych miejscach ciała (Hz), wiemy skąd pochodzi sygnał."
+        },
+        {
+            q: "1 Grej [Gy] jest fizycznie równy:",
+            answers: ["1 J / 1 kg", "1 Bq / 1 s", "1 Sv / 1 m"],
+            expl: "To stosunek przekazanej energii (dżul) do masy (kilogram)."
+        },
+        {
+            q: "Radiofarmaceutyk stosowany w PET to najczęściej:",
+            answers: ["Glukoza znakowana izotopem (FDG)", "Czysta woda destylowana", "Roztwór jodu"],
+            expl: "Znakowana glukoza pozwala śledzić metabolizm cukru w organizmie."
+        },
+        {
+            q: "Przy zbliżaniu się źródła dźwięku, słyszalny ton jest:",
+            answers: ["Wyższy", "Niższy", "Cichszy"],
+            expl: "Zgodnie z efektem Dopplera, wzrost częstotliwości oznacza wyższy dźwięk."
+        },
+        {
+            q: "Anihilacja zachodzi, gdy spotkają się:",
+            answers: ["Elektron i pozyton", "Dwa protony", "Neutron i elektron"],
+            expl: "Cząstka i jej antycząstka unicestwiają się, zamieniając masę w dwa fotony gamma."
+        },
+        {
+            q: "Energia fotonów anihilacyjnych wynosi zawsze:",
+            answers: ["511 keV", "140 keV", "1000 keV"],
+            expl: "To stała wartość wynikająca z masy spoczynkowej elektronu i pozytonu."
+        },
+        {
+            q: "Zjawisko rezonansu zachodzi, gdy częstotliwość fali radiowej jest:",
+            answers: ["Równa częstotliwości Larmora", "Dwa razy większa od siły pola", "Równa zero"],
+            expl: "Tylko przy idealnym dopasowaniu częstotliwości proton może pochłonąć energię."
+        },
+        {
+            q: "Współczynnik gyromagnetyczny (gamma) jest:",
+            answers: ["Stały dla danego jądra (np. wodoru)", "Taki sam dla wszystkich atomów", "Zależny od temperatury"],
+            expl: "To unikalna cecha każdego rodzaju jądra, determinująca jego zachowanie w polu magnetycznym."
+        },
+        {
+            q: "Jednostką dawki równoważnej, uwzględniającą biologię, jest:",
+            answers: ["Siwert [Sv]", "Grej [Gy]", "Röntgen [R]"],
+            expl: "To właśnie w Siwertach monitoruje się dawkę bezpieczną dla personelu medycznego."
+        },
+        {
+            q: "Cząstka alfa składa się z:",
+            answers: ["2 protonów i 2 neutronów", "Samych elektronów", "Fotonów o wysokiej energii"],
+            expl: "Cząstka alfa to w rzeczywistości jądro helu (bardzo ciężka i silnie jonizująca)."
+        },
+// --- JEDNOSTKI I SKALE SPECJALISTYCZNE ---
+        {
+            q: "W jakich jednostkach podaje się limity dwek promieniowania dla personelu medycznego?",
+            answers: ["W Siwertach [Sv]", "W Grejach [Gy]", "W Bekrelach [Bq]"],
+            expl: "Siwert uwzględnia wpływ biologiczny, dlatego jest jednostką miary ryzyka i limitów ustawowych."
+        },
+        {
+            q: "Jednostką dawki ekspozycyjnej w układzie SI (zamiast dawnego Rentgena) jest:",
+            answers: ["Kulomb na kilogram [C/kg]", "Dżul na metr [J/m]", "Watomierz"],
+            expl: "Kulomb na kilogram określa ładunek wytworzony przez promieniowanie w masie powietrza."
+        },
+        {
+            q: "Ile Gausów [G] mieści się w 1 Tesli [T]?",
+            answers: ["10 000 G", "1 000 G", "100 000 G"],
+            expl: "Tesla to bardzo silna jednostka; pole ziemskie to ułamek Gausa, a magnesy MRI mają kilka Tesli."
+        },
+        {
+            q: "Co określa jednostka Hounsfielda [HU] w tomografii komputerowej?",
+            answers: ["Skalę jasności (gęstości radiologicznej) obrazu", "Dawkę promieniowania na warstwę", "Szybkość obrotu lampy"],
+            expl: "Skala HU pozwala odróżnić tkanki na podstawie ich stopnia osłabiania promieniowania RTG."
+        },
+        {
+            q: "Ile wynosi wartość HU dla wody w kalibracji tomografu?",
+            answers: ["Zawsze 0 HU", "Zawsze -1000 HU", "Zawsze +1000 HU"],
+            expl: "Woda jest punktem odniesienia w skali Hounsfielda i ma przypisaną wartość zero."
+        },
+        {
+            q: "Jaką wartość w skali HU przyjmuje powietrze?",
+            answers: ["-1000 HU", "0 HU", "+1000 HU"],
+            expl: "Powietrze niemal nie pochłania promieniowania, dlatego znajduje się na samym dole skali."
+        },
+        {
+            q: "Gęsta kość korowa w tomografii komputerowej osiąga wartości:",
+            answers: ["Powyżej +1000 HU", "Około 0 HU", "Zawsze ujemne"],
+            expl: "Kości silnie pochłaniają promienie, co daje wysokie, dodatnie wartości w skali HU (jasny obraz)."
+        },
+        {
+            q: "W jakiej skali podaje się poziom natężenia dźwięku (Decybele [dB])?",
+            answers: ["Logarytmicznej", "Liniowej", "Kwadratowej"],
+            expl: "Skala logarytmiczna lepiej oddaje sposób, w jaki ludzkie ucho odbiera szeroki zakres natężeń dźwięku."
+        },
+        {
+            q: "Jednostką natężenia fali dźwiękowej (ilość energii na powierzchnię) jest:",
+            answers: ["Wat na metr kwadratowy [W/m²]", "Decybel na sekundę [dB/s]", "Paskal [Pa]"],
+            expl: "Natężenie to moc fali (W) przechodząca przez jednostkę powierzchni (m²)."
+        },
+
+        // --- PRĘDKOŚCI I STAŁE ---
+        {
+            q: "Jaka jest przybliżona prędkość światła (c) w próżni?",
+            answers: ["300 000 km/s", "340 m/s", "1540 m/s"],
+            expl: "W obliczeniach fizycznych używamy zapisu 3 * 10^8 m/s."
+        },
+        {
+            q: "Ile wynosi prędkość dźwięku w powietrzu w standardowych warunkach?",
+            answers: ["ok. 340 m/s", "ok. 1540 m/s", "ok. 300 000 km/s"],
+            expl: "Dźwięk w gazach (powietrzu) rozchodzi się znacznie wolniej niż w płynach czy tkankach."
+        },
+        {
+            q: "Prędkość dźwięku w tkankach miękkich (średnia używana w USG) to:",
+            answers: ["ok. 1540 m/s", "ok. 340 m/s", "ok. 2500 m/s"],
+            expl: "Aparaty USG są skalibrowane na tę prędkość, aby poprawnie obliczać odległości od narządów."
+        },
+        {
+            q: "Ile wynosi współczynnik giromagnetyczny (gamma) dla wodoru?",
+            answers: ["42,6 MHz/T", "511 keV", "6,626 * 10^-34"],
+            expl: "Ta wartość pozwala obliczyć częstotliwość Larmora dla dowolnego pola magnetycznego (np. dla 1,5T lub 3T)."
+        },
+        {
+            q: "Do czego w fizyce medycznej służy Stała Plancka (h)?",
+            answers: ["Do obliczania energii pojedynczego fotonu", "Do wyznaczania prędkości dźwięku", "Do kalibracji skali Hounsfielda"],
+            expl: "Energia fotonu E jest proporcjonalna do częstotliwości fali (E = h * f)."
+        },
+        {
+            q: "Stała wartość energii fotonów anihilacyjnych w PET (511 keV) wynika z:",
+            answers: ["Masy spoczynkowej elektronu", "Napięcia w lampie rentgenowskiej", "Częstotliwości Larmora"],
+            expl: "Masa elektronu/pozytonu zamieniona na energię (E=mc²) daje dokładnie 511 keV."
+        },
+
+        // --- WZORY I ZALEŻNOŚCI ---
+        {
+            q: "Jak brzmi podstawowy wzór na długość fali (Lambda)?",
+            answers: ["Lambda = v / f", "Lambda = v * f", "Lambda = f / v"],
+            expl: "Długość fali to droga, jaką pokonuje fala w czasie jednego pełnego drgania (prędkość dzielona przez częstotliwość)."
+        },
+        {
+            q: "Jaki jest związek między okresem drgań (T) a częstotliwością (f)?",
+            answers: ["T = 1 / f (odwrotność)", "T = f * 2", "T = f^2"],
+            expl: "Okres to czas jednego drgania; im wyższa częstotliwość (więcej drgań na sekundę), tym krótszy okres."
+        },
+        {
+            q: "Jeśli częstotliwość fali rośnie, to przy stałej prędkości jej długość (Lambda):",
+            answers: ["Maleje", "Rośnie", "Nie zmienia się"],
+            expl: "Zgodnie ze wzorem Lambda = v / f, częstotliwość i długość fali są odwrotnie proporcjonalne."
+        },
+        {
+            q: "W MRI, aby uzyskać rezonans w polu 1,5T, częstotliwość fali radiowej musi wynosić około:",
+            answers: ["63,9 MHz (1,5 * 42,6)", "42,6 MHz", "140 MHz"],
+            expl: "Częstotliwość Larmora obliczamy mnożąc siłę pola (T) przez współczynnik giromagnetyczny (42,6)."
+        },
+        {
+            q: "Która z tych wartości jest największa?",
+            answers: ["Prędkość światła", "Prędkość dźwięku w wodzie", "Prędkość dźwięku w powietrzu"],
+            expl: "Fale elektromagnetyczne (światło, RTG) poruszają się miliony razy szybciej niż fale mechaniczne (akustyka)."
+        },
+        {
+            q: "Jednostka Hertz [Hz] stosowana w MRI i USG oznacza:",
+            answers: ["Liczbę drgań na sekundę", "Siłę pola magnetycznego", "Energię uderzenia cząstki"],
+            expl: "1 Hz to jedno pełne drganie (cykl) w ciągu sekundy."
+        },
+        {
+            q: "Skrót MHz (używany przy częstotliwości Larmora) oznacza:",
+            answers: ["Megaherce (miliony drgań na sekundę)", "Miliherce (tysięczne części herca)", "Mikroherce"],
+            expl: "Rezonans magnetyczny pracuje w zakresie fal radiowych o wysokiej częstotliwości (miliony Hz)."
+        },
+        {
+            q: "Dlaczego kość na obrazie TK jest biała?",
+            answers: ["Ma wysoką wartość HU (powyżej 1000)", "Pochłania bardzo mało promieniowania", "Ma wartość HU zbliżoną do wody"],
+            expl: "Wysoka gęstość kości daje wysokie wartości HU, co system wyświetla jako jasne (białe) obszary."
+        },
+        {
+            q: "Prędkość dźwięku w organizmie jest najwyższa w:",
+            answers: ["Kościach (materiał sztywny)", "Tkankach miękkich", "Płucach (powietrze)"],
+            expl: "Dźwięk rozchodzi się tym szybciej, im gęstszy i sztywniejszy jest materiał (kość > woda > powietrze)."
+        },
+        {
+            q: "Energia fotonu RTG zależy bezpośrednio od:",
+            answers: ["Częstotliwości fali (E = h * f)", "Prędkości dźwięku w lampie", "Wagi anody"],
+            expl: "W fizyce kwantowej energia fotonu jest ściśle powiązana z jego częstotliwością przez stałą Plancka."
+        },
+        {
+            q: "W MRI, współczynnik giromagnetyczny jest unikalny dla:",
+            answers: ["Konkretnego rodzaju jądra atomowego", "Całego urządzenia MRI", "Każdego pacjenta z osobna"],
+            expl: "Każde jądro (wodór, węgiel, fosfor) ma swoją własną 'gammę', dlatego rezonują przy różnych częstotliwościach."
+        },
+        {
+            q: "Gaus to jednostka często używana do opisu:",
+            answers: ["Pola rozproszonego wokół magnesu MRI", "Dawki promieniowania w mammografii", "Częstotliwości odświeżania monitora"],
+            expl: "Gausów używa się do opisywania słabszych pól magnetycznych, np. wyznaczania bezpiecznych stref wokół aparatu."
+        },
+        {
+            q: "Woda w skali Hounsfielda ma 0 HU. Co ma wartości bliskie 0 HU (np. -20 do +20)?",
+            answers: ["Płyny fizjologiczne i tkanki o dużej zawartości wody", "Czysty metal", "Puste przestrzenie w płucach"],
+            expl: "Tkanki miękkie 'krążą' wokół zera, co pozwala je odróżnić od tłuszczu (ujemne) i kości (mocno dodatnie)."
+        },
+        {
+            q: "Okres fali T = 0,01 s oznacza, że częstotliwość wynosi:",
+            answers: ["100 Hz", "10 Hz", "1 Hz"],
+            expl: "f = 1 / T. Zatem 1 / 0,01 daje nam 100 drgań na sekundę (100 Hz)."
+        },
+        {
+            q: "Prędkość dźwięku w tkankach miękkich (1540 m/s) jest około:",
+            answers: ["4,5 razy większa niż w powietrzu", "100 razy mniejsza niż w powietrzu", "Taka sama jak prędkość światła"],
+            expl: "Dźwięk w wodzie/tkankach (1540) biegnie ponad 4 razy szybciej niż w powietrzu (340)."
+        },
+        {
+            q: "Stała Plancka ma wartość rzędu 10 do potęgi:",
+            answers: ["-34", "+8", "10 000"],
+            expl: "Jest to niezwykle mała liczba, co odzwierciedla skalę zjawisk kwantowych."
+        },
+// --- MEDYCYNA NUKLEARNA CZĘŚĆ 1 (27 PYTAŃ) ---
+        {
+            q: "Badanie scyntygraficzne całego ciała to badanie:",
+            answers: ["Whole body", "SPECT", "Bramkowane"],
+            expl: "Badanie 'whole body' pozwala na ocenę całego układu kostnego lub poszukiwanie ognisk nowotworowych w całym organizmie."
+        },
+        {
+            q: "Badanie tomograficzne przy użyciu gammakamery to:",
+            answers: ["SPECT", "PET", "RTG"],
+            expl: "SPECT (Single-Photon Emission Computed Tomography) wykorzystuje obracającą się gammakamerę do tworzenia obrazów warstwowych."
+        },
+        {
+            q: "Badanie sterowane oddechem to badanie:",
+            answers: ["Bramkowane", "Planarne", "Dynamiczne"],
+            expl: "Bramkowanie (gating) eliminuje rozmycie obrazu wynikające z ruchów oddechowych pacjenta."
+        },
+        {
+            q: "Anihilacja to:",
+            answers: ["Zamiana materii w energię", "Rozpad jądra atomowego", "Wybicie elektronu z orbity"],
+            expl: "W medycynie nuklearnej anihilacja zachodzi, gdy pozyton spotyka elektron, tworząc dwa fotony gamma."
+        },
+        {
+            q: "Energia wyprodukowana przy spotkaniu elektronu z pozytonem (całkowita) to:",
+            answers: ["1022 keV", "511 keV", "140 keV"],
+            expl: "Suma energii dwóch powstałych fotonów anihilacyjnych (2 x 511 keV) wynosi dokładnie 1022 keV."
+        },
+        {
+            q: "Czy do badań scyntygraficznych (gammakamera) można użyć izotopu N13?",
+            answers: ["Nie", "Tak", "Tak, ale tylko w badaniach kości"],
+            expl: "Azot-13 emituje pozytony, więc jest przeznaczony do badań PET, a nie do klasycznej scyntygrafii."
+        },
+        {
+            q: "Technet Tc99m ma czas połowicznego rozpadu wynoszący:",
+            answers: ["6 h", "110 min", "8 dni"],
+            expl: "6 godzin to czas optymalny – wystarcza na przeprowadzenie badania i nie obciąża pacjenta długo promieniowaniem."
+        },
+        {
+            q: "Do badania scyntygraficznego można użyć izotopu o czasie połowicznego rozpadu:",
+            answers: ["6 h", "7 min", "30 dni"],
+            expl: "Większość procedur scyntygraficznych opiera się na izotopach o czasie rozpadu kilku godzin (jak Tc99m)."
+        },
+        {
+            q: "Energia emitowana przez izotopy w badaniu scyntylacyjnym (np. dla detektora NaI) może wynosić:",
+            answers: ["0,55 MeV", "1,02 MeV", "5,0 MeV"],
+            expl: "Twoje notatki wskazują 0,55 MeV jako jedną z wartości energii emitowanej przez stosowane izotopy."
+        },
+        {
+            q: "Czy każde jądro atomowe ma spin magnetyczny?",
+            answers: ["Nie", "Tak", "Tylko jądra o parzystej liczbie protonów"],
+            expl: "Spin magnetyczny mają tylko jądra o nieparzystej liczbie nukleonów (protonów lub neutronów)."
+        },
+        {
+            q: "Liczniki Geigera-Muellera należą do detektorów półprzewodnikowych:",
+            answers: ["Nie (są to detektory gazowe)", "Tak", "Tylko wersje kieszonkowe"],
+            expl: "Liczniki G-M działają na zasadzie jonizacji gazu zamkniętego w rurze."
+        },
+        {
+            q: "Scyntylacje (błyski światła) wywołane są przez:",
+            answers: ["Fotony promieniowania gamma", "Pole magnetyczne", "Prąd stały"],
+            expl: "Promieniowanie gamma trafia w kryształ scyntylacyjny, wzbudzając go i powodując emisję światła."
+        },
+        {
+            q: "Jaki rodzaj przemian jądrowych wykorzystuje się w badaniach PET?",
+            answers: ["Rozpad beta plus (emisja pozytonu)", "Rozpad alfa", "Rozpad beta minus"],
+            expl: "PET opiera się na detekcji skutków emisji pozytonów przez radiofarmaceutyk."
+        },
+        {
+            q: "Jak zbudowana jest cząstka beta? Podaj jej symbol.",
+            answers: ["Elektron (β⁻) lub pozyton (β⁺)", "Jądro helu (α)", "Foton gamma (γ)"],
+            expl: "Promieniowanie beta to strumień szybkich elektronów lub ich antycząstek – pozytonów."
+        },
+        {
+            q: "Jaki jest symbol izotopu cezu (Cs) o 55 protonach i 82 neutronach?",
+            answers: ["¹³⁷₅₅Cs", "⁸²₅₅Cs", "¹³⁷₈₂Cs"],
+            expl: "Liczba masowa (na górze) to suma protonów i neutronów: 55 + 82 = 137."
+        },
+        {
+            q: "Wyładowanie lawinowe występuje w licznikach:",
+            answers: ["G-M (Geigera-Muellera)", "Scyntylacyjnych", "Półprzewodnikowych"],
+            expl: "W liczniku G-M jonizacja gazu narasta kaskadowo, tworząc silny impuls (lawinę)."
+        },
+        {
+            q: "Liczniki samogasnące to rodzaj liczników:",
+            answers: ["G-M", "Scyntylacyjnych", "T-LD"],
+            expl: "Są to liczniki gazowe, w których proces wyładowania jest automatycznie przerywany po zarejestrowaniu cząstki."
+        },
+        {
+            q: "Jak skrótowo określa się tomografię wykorzystującą emisję pozytonów?",
+            answers: ["PET", "SPECT", "TK"],
+            expl: "PET (Positron Emission Tomography) to technika obrazowania procesów metabolicznych."
+        },
+        {
+            q: "Jakie znasz rodzaje obrazowania w scyntygrafii?",
+            answers: ["Planarne, dynamiczne, SPECT, whole body", "Tylko MRI i USG", "Tylko statyczne i RTG"],
+            expl: "Scyntygrafia oferuje różne tryby w zależności od tego, czy badamy narząd w ruchu, w 3D czy całe ciało."
+        },
+        {
+            q: "Obrazowanie warstwowe to inaczej tomografia:",
+            answers: ["Tak", "Nie", "Tylko w rezonansie"],
+            expl: "Tomografia pochodzi od greckiego 'tomos' (warstwa, cięcie) i 'graphein' (pisać/opisywać)."
+        },
+        {
+            q: "F18 (Fluor) znajduje zastosowanie w:",
+            answers: ["PET / diagnostyka nowotworów", "Brachyterapii", "Leczeniu niedoczynności tarczycy"],
+            expl: "F18 w postaci fluorodeoksyglukozy (FDG) to podstawowy znacznik metabolizmu w PET."
+        },
+        {
+            q: "Tc99m (Technet) znajduje zastosowanie w:",
+            answers: ["Scyntygrafii diagnostycznej", "PET", "Radioterapii zewnętrznej"],
+            expl: "Technet-99m jest najczęściej używanym izotopem w diagnostyce gammakamerą."
+        },
+        {
+            q: "Ir192 (Iryd) znajduje zastosowanie w:",
+            answers: ["Brachyterapii / radioterapii", "Diagnostyce SPECT", "USG dopplerowskim"],
+            expl: "Iryd-192 jest wykorzystywany jako źródło promieniowania w leczeniu nowotworów od wewnątrz."
+        },
+        {
+            q: "Czy PET pozwala określić miejsce gromadzenia się znacznika?",
+            answers: ["Tak", "Nie", "Tylko u pacjentów ze stymulatorem"],
+            expl: "PET precyzyjnie lokalizuje źródła promieniowania anihilacyjnego w organizmie."
+        },
+        {
+            q: "PET umożliwia śledzenie procesów metabolizmu (np. zużycia cukru):",
+            answers: ["Tak", "Nie", "Tylko w układzie kostnym"],
+            expl: "PET pokazuje czynność tkanek, co pozwala odróżnić guzy aktywne metabolicznie od tkanki zdrowej."
+        },
+        {
+            q: "PET wykorzystuje zjawisko:",
+            answers: ["Anihilacji", "Odbicia fal dźwiękowych", "Indukcji elektromagnetycznej"],
+            expl: "Podstawą PET jest detekcja fotonów gamma powstałych w wyniku anihilacji pozytonu z elektronem."
+        },
+        {
+            q: "Energia fotonów użytecznych (rejestrowanych) w PET to:",
+            answers: ["511 keV", "140 keV", "1022 keV"],
+            expl: "Foton anihilacyjny ma zawsze stałą energię 511 keV (wynikającą z masy spoczynkowej elektronu)."
+        },
+        {
+            q: "Koincydencja w PET to:",
+            answers: ["Rejestracja fotonów w jednym czasie po przeciwnych stronach", "Zjawisko nakładania się dwóch różnych izotopów", "Ruch pacjenta zsynchronizowany z kamerą"],
+            expl: "System uznaje sygnał tylko wtedy, gdy dwa detektory zarejestrują fotony dokładnie w tym samym momencie."
+        },
+// --- MEDYCYNA NUKLEARNA CZĘŚĆ 2 (28 PYTAŃ) ---
+        {
+            q: "W jakim stopniu węgiel C12 wykorzystywany jest w medycynie nuklearnej?",
+            answers: ["Nigdy", "Bardzo często", "Tylko w diagnostyce tarczycy"],
+            expl: "C12 to izotop stabilny. W medycynie nuklearnej używa się izotopów promieniotwórczych, np. C11."
+        },
+        {
+            q: "Czy znacznik promieniotwórczy w radiofarmaceutyku oznacza atomy izotopu promieniotwórczego?",
+            answers: ["Tak", "Nie, to barwnik fluorescencyjny", "Nie, to kontrast jodowy"],
+            expl: "Znacznik to radioizotop wbudowany w cząsteczkę chemiczną, który pozwala śledzić jej drogę dzięki emisji promieniowania."
+        },
+        {
+            q: "Podanie radiofarmaceutyku umożliwia natychmiastowe śledzenie jego drogi w organizmie:",
+            answers: ["Tak", "Nie, trzeba czekać 24h", "Tylko po podaniu doustnym"],
+            expl: "Gammakamera lub skaner PET mogą rejestrować promieniowanie emitowane z wnętrza ciała niemal natychmiast po iniekcji."
+        },
+        {
+            q: "Medycyna nuklearna wykorzystywana jest w celach diagnostycznych i:",
+            answers: ["Terapeutycznych", "Rehabilitacyjnych", "Psychologicznych"],
+            expl: "Izotopy służą nie tylko do robienia zdjęć, ale też do niszczenia komórek nowotworowych (np. leczenie raka tarczycy jodem I131)."
+        },
+        {
+            q: "Metoda obrazowania w medycynie nuklearnej nosi nazwę:",
+            answers: ["Scyntygrafia", "Mammografia", "Termografia"],
+            expl: "Scyntygrafia to ogólne określenie obrazowania rozkładu radiofarmaceutyków przy użyciu gammakamery."
+        },
+        {
+            q: "Terapeutyczne zastosowanie medycyny nuklearnej znajduje zastosowanie m.in. w leczeniu nowotworów:",
+            answers: ["Płuc", "Szkliwa zębów", "Rogówki oka"],
+            expl: "Terapia izotopowa jest jedną z metod wspomagających leczenie nowotworów złośliwych narządów wewnętrznych."
+        },
+        {
+            q: "Stront Sr89 znajduje zastosowanie głównie w leczeniu:",
+            answers: ["Przerzutów nowotworowych do kości", "Niedokrwistości", "Kamicy nerkowej"],
+            expl: "Sr89 jest analogiem wapnia – gromadzi się w miejscach o wzmożonym metabolizmie kostnym i niszczy komórki nowotworowe."
+        },
+        {
+            q: "MIBI to techniczna nazwa roztworu zawierającego najczęściej izotop:",
+            answers: ["Technet Tc99m", "Jod I131", "Fluor F18"],
+            expl: "Sestamibi (MIBI) znakowane technetem służy głównie do badań perfuzji mięśnia sercowego."
+        },
+        {
+            q: "Trójwymiarowa tomografia SPECT dotyczy zarówno badań scyntygraficznych jak i PET:",
+            answers: ["Nie", "Tak", "Tylko przy użyciu kontrastu"],
+            expl: "SPECT i PET to dwie różne technologie; SPECT używa izotopów emitujących pojedyncze fotony gamma, a PET pozytony."
+        },
+        {
+            q: "SPECT jest wykorzystywane głównie do badań:",
+            answers: ["Mózgu i serca", "Złamań kości długich", "Pojemności płuc"],
+            expl: "SPECT pozwala na precyzyjną ocenę ukrwienia i funkcji mózgu oraz mięśnia sercowego w 3D."
+        },
+        {
+            q: "Hybrydy SPECT/CT składają się ze skanera SPECT oraz:",
+            answers: ["Tomografii komputerowej (CT)", "Rezonansu magnetycznego", "Aparatu USG"],
+            expl: "Połączenie SPECT (funkcja) i CT (anatomia) pozwala na bardzo dokładną lokalizację zmian chorobowych."
+        },
+        {
+            q: "Podstawowym urządzeniem diagnostycznym w medycynie nuklearnej jest:",
+            answers: ["Gammakamera", "Mikroskop elektronowy", "Licznik Geigera"],
+            expl: "Gammakamera to urządzenie wykrywające promieniowanie gamma emitowane przez pacjenta."
+        },
+        {
+            q: "Kolimator jest częścią skanera:",
+            answers: ["Gammakamery", "USG", "EKG"],
+            expl: "Kolimator to ołowiana płyta z otworami, która przepuszcza tylko fotony biegnące prostopadle do kryształu."
+        },
+        {
+            q: "Kryształ scyntylacyjny + fotokatoda + fotopowielacz tworzą razem:",
+            answers: ["Detektor scyntylacyjny", "Linię koincydencji", "Generator technetu"],
+            expl: "To zestaw elementów zamieniających energię promieniowania gamma na mierzalny sygnał elektryczny."
+        },
+        {
+            q: "W scyntygrafii stosuje się radioizotopy emitujące zazwyczaj:",
+            answers: ["Cząstki beta + fotony gamma", "Tylko cząstki alfa", "Tylko promieniowanie UV"],
+            expl: "Fotony gamma pozwalają na obrazowanie zewnętrzne, a cząstki beta często wspomagają efekt terapeutyczny."
+        },
+        {
+            q: "Do otrzymywania radiofarmaceutyków nadaje się izotop o energii promieniowania ok.:",
+            answers: ["180 keV", "10 MeV", "1 keV"],
+            expl: "Energia rzędu 140-180 keV jest optymalna dla współczesnych gammakamery (dobra przenikliwość i wydajność detekcji)."
+        },
+        {
+            q: "Do radiofarmaceutyków PET nadają się izotopy o krótkim czasie rozpadu, np.:",
+            answers: ["7 min", "70 dni", "7 lat"],
+            expl: "W PET używa się izotopów krótkożyciowych, co minimalizuje dawkę promieniowania dla pacjenta po badaniu."
+        },
+        {
+            q: "Izotop o energii ok. 140 keV i czasie połowicznego rozpadu 6 h to:",
+            answers: ["Technet Tc99m", "Jod I123", "Gal Ga67"],
+            expl: "Twoje notatki wspominają o parametrach Tc99m, choć podają czas 4h (standardowo to 6h) – to najpopularniejszy izotop diagnostyczny."
+        },
+        {
+            q: "Który z izotopów nie jest używany w badaniach PET?",
+            answers: ["Fosfor P32", "Fluor F18", "Węgiel C11"],
+            expl: "P32 emituje cząstki beta minus i jest używany w terapii, a nie w tomografii pozytonowej."
+        },
+        {
+            q: "Który izotop PET może być przywożony do zakładu z zewnątrz (nie musi być produkowany na miejscu)?",
+            answers: ["Fluor F18", "Tlen O15", "Azot N13"],
+            expl: "F18 ma czas połowicznego rozpadu 110 minut, co pozwala na jego transport z regionalnego cyklotronu."
+        },
+        {
+            q: "Urządzenie używane do produkcji izotopów PET na miejscu to:",
+            answers: ["Cyklotron", "Wirówka", "Generator parowy"],
+            expl: "Cyklotron to akcelerator cząstek, który bombarduje tarczę, tworząc krótkożyciowe izotopy promieniotwórcze."
+        },
+        {
+            q: "Badanie 'whole body' to inaczej:",
+            answers: ["Badanie całego ciała", "Badanie wyłącznie czaszki", "Badanie gęstości kości pięty"],
+            expl: "Skanowanie całego ciała pozwala wykryć rozsiane ogniska choroby w całym organizmie."
+        },
+        {
+            q: "Jaka energia fotonu jest wymagana, aby istniała szansa na utworzenie pary e- e+?",
+            answers: ["Powyżej 1022 keV", "Poniżej 511 keV", "Dokładnie 140 keV"],
+            expl: "Zjawisko tworzenia par wymaga energii równej co najmniej sumie mas spoczynkowych elektronu i pozytonu."
+        },
+        {
+            q: "Detektory w skanerach PET rejestrują fotony o energii:",
+            answers: ["511 keV", "140 keV", "1022 keV"],
+            expl: "Są to fotony anihilacyjne powstające po spotkaniu pozytonu z elektronem."
+        },
+        {
+            q: "Jednoczesna rejestracja sygnałów przez dwa przeciwległe detektory w PET to:",
+            answers: ["Koincydencja", "Anihilacja", "Polaryzacja"],
+            expl: "Koincydencja pozwala systemowi stwierdzić, że anihilacja zaszła na linii łączącej te dwa detektory."
+        },
+        {
+            q: "Średnica otworu w obudowie skanera (gantry), w którym leży pacjent, to:",
+            answers: ["Apertura", "Kolimacja", "Ogniskowa"],
+            expl: "Apertura określa komfort pacjenta i fizyczne ograniczenia wielkości badanej osoby."
+        },
+        {
+            q: "Badanie PET całego ciała pacjenta trwa zazwyczaj około:",
+            answers: ["20–40 minut", "2–4 minut", "5–6 godzin"],
+            expl: "Nowoczesne skanery potrzebują kilkudziesięciu minut na zebranie odpowiedniej liczby danych z całego ciała."
+        },
+        {
+            q: "Liczba detektorów w nowoczesnym aparacie PET może sięgać nawet:",
+            answers: ["800 000", "8 000", "80"],
+            expl: "Ogromna liczba detektorów pozwala na uzyskanie wysokiej czułości i bardzo wysokiej rozdzielczości obrazu."
+        }
+
+        // ... (tutaj wklej resztę tych 50+ pytań) ...
+    ];
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+
+        questions.forEach((item, index) => {
+            // Tworzymy kontener na pytanie
+            const block = document.createElement('div');
+            block.className = 'question-block';
+
+            // Dodajemy tekst pytania
+            block.innerHTML = `<span class="question-text">${index + 1}. ${item.q}</span>`;
+
+            // Losujemy kolejność odpowiedzi, żeby nie zawsze pierwsza była dobra
+            // (Opcjonalnie, tu zostawiam prostą wersję)
+            const shuffledAnswers = [...item.answers].sort(() => Math.random() - 0.5);
+
+            shuffledAnswers.forEach(ansText => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerText = ansText;
+                
+                // Logika kliknięcia
+                btn.onclick = () => {
+                    // Sprawdzamy czy odpowiedź jest poprawna (porównujemy z item.answers[0])
+                    if (ansText === item.answers[0]) {
+                        btn.style.background = "#c8e6c9"; // Zielony
+                        btn.style.borderColor = "#4caf50";
+                    } else {
+                        btn.style.background = "#ffcdd2"; // Czerwony
+                        btn.style.borderColor = "#f44336";
+                    }
+                    
+                    // Pokazujemy wyjaśnienie pod pytaniem
+                    const explDiv = block.querySelector('.explanation');
+                    explDiv.style.display = 'block';
+                    
+                    // Blokujemy przyciski w tym pytaniu po kliknięciu
+                    const allBtns = block.querySelectorAll('.answer-btn');
+                    allBtns.forEach(b => b.style.pointerEvents = 'none');
+                };
+                
+                block.appendChild(btn);
+            });
+
+            // Dodajemy ukryte wyjaśnienie
+            const expl = document.createElement('div');
+            expl.className = 'explanation';
+            expl.innerText = "Wyjaśnienie: " + item.expl;
+            block.appendChild(expl);
+
+            container.appendChild(block);
+        });
+    }
+
+    // Odpalamy generowanie przy załadowaniu strony
+    renderQuiz();
+</script>
+
+</body>
+</html>
